@@ -38,6 +38,13 @@
   flex-shrink: 0;
 }
 
+.checkboxLink {
+  display: inline-block;
+  margin-top: var(--space-1);
+  margin-left: calc(1.125rem + var(--space-2));
+  font-size: var(--text-sm);
+}
+
 .checkboxError {
   display: block;
   margin-top: var(--space-1);

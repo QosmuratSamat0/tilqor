@@ -24,10 +24,43 @@ describe("i18n translation files (ru.json and kk.json)", () => {
     expect(ruKeys.length).toBeGreaterThan(0);
   });
 
-  it("falls back to Russian strings when language is kk and kk values are empty", async () => {
+  it("has a non-empty Kazakh text for every key", () => {
+    const emptyKeys = collectKeyPaths(kk as Record<string, unknown>).filter((path) => {
+      const value = path
+        .split(".")
+        .reduce<unknown>((node, key) => (node as Record<string, unknown>)[key], kk);
+      return typeof value !== "string" || value.trim() === "";
+    });
+    expect(emptyKeys).toEqual([]);
+  });
+
+  it("keeps the same interpolation placeholders in ru.json and kk.json", () => {
+    const placeholders = (text: string) => (text.match(/{{\s*\w+\s*}}/g) ?? []).sort();
+    const valueAt = (root: unknown, path: string) =>
+      path.split(".").reduce<unknown>((node, key) => (node as Record<string, unknown>)[key], root);
+    for (const path of collectKeyPaths(ru as Record<string, unknown>)) {
+      expect(placeholders(String(valueAt(kk, path))), path).toEqual(
+        placeholders(String(valueAt(ru, path))),
+      );
+    }
+  });
+
+  it("shows Kazakh texts when the language is kk", async () => {
     await i18n.changeLanguage("kk");
-    expect(i18n.t("nav.dictionary")).toBe(ru.nav.dictionary);
+    expect(i18n.t("nav.dictionary")).toBe(kk.nav.dictionary);
+    expect(i18n.t("nav.dictionary")).not.toBe(ru.nav.dictionary);
     await i18n.changeLanguage("ru");
+  });
+
+  it("falls back to Russian when a Kazakh value is empty", async () => {
+    i18n.addResource("kk", "translation", "nav.dictionary", "");
+    try {
+      await i18n.changeLanguage("kk");
+      expect(i18n.t("nav.dictionary")).toBe(ru.nav.dictionary);
+    } finally {
+      i18n.addResource("kk", "translation", "nav.dictionary", kk.nav.dictionary);
+      await i18n.changeLanguage("ru");
+    }
   });
 
   it("falls back to Russian and does not throw when localStorage throws", () => {
