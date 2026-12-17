@@ -20,13 +20,33 @@ are keyed by field, for example `params.text_kk.max_length`.
 
 `ApiError` keeps codes and parameters separate from field messages. The contribute,
 review and own-version forms use the shared translator; an unknown code keeps the
-server's message as the fallback. New keys must also be added to `kk.json` with empty
-values until TIL-28. Review comments and moderator explanations are user content,
-so only their reason codes are translated.
+server's message as the fallback. Review comments and moderator explanations are user
+content, so only their reason codes are translated.
 
-## Fallback Behaviour (`kk.json` in TIL-24 → TIL-28)
+## Adding or changing a key
 
-- `ru.json` contains working Russian UI texts.
-- `kk.json` contains the **exact same key structure** as `ru.json` with empty string (`""`) values as placeholders for TIL-28 (Kazakh localisation).
-- `i18next` is configured with `fallbackLng: "ru"` and `returnEmptyString: false`, so any empty string in `kk.json` automatically falls back to the Russian string in `ru.json`.
+- Add every new key to **both** `ru.json` and `kk.json` in the same pull request.
+  `__tests__/i18n.test.ts` fails if the key sets differ or if a `kk.json` value is empty.
+- Keep the same order of keys in both files, so they are easy to compare side by side.
+- Keep `{{placeholders}}` identical in both languages; only the words around them change.
+- Statuses use the backend codes as keys: `submitted`, `in_review`, `accepted`,
+  `rejected`, `needs_edit`.
+- URLs are not texts: keep them in code (for example, the CC BY-SA 4.0 link in
+  `RegisterPage.tsx`) and translate only the link text (`auth.acceptTermsLink`).
+
+## Kazakh style (TIL-28)
+
+- Use Kazakh words where an accepted Kazakh term exists (`Құпиясөз`, `Сүзгі`,
+  `Деректер жинағы`), not Russian ones. Established international terms
+  (`Инженерия`, `Медицина`, `CSV`) stay as they are.
+- Use Kazakh connectors (`және`, `дегенмен`, `сонымен`), never Russian ones
+  (`но`, `короче`): the platform itself warns users about them.
+- Address the user politely with `Сіз` and imperative forms ending in `-ңыз / -ңіз`.
+
+## Fallback Behaviour
+
+- `ru.json` and `kk.json` contain the same keys, and every value is filled in.
+- `i18next` is configured with `fallbackLng: "ru"` and `returnEmptyString: false`, so a
+  missing or empty Kazakh value still falls back to the Russian text instead of showing
+  an empty label. This is a safety net, not a way to leave Kazakh texts unfinished.
 

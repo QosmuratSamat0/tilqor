@@ -6,6 +6,8 @@ import { Button, ErrorMessage, Field } from "../../shared/ui";
 import { useAuth } from "./AuthContext";
 import styles from "./AuthPages.module.css";
 
+const TERMS_URL = "https://creativecommons.org/licenses/by-sa/4.0/";
+
 export function RegisterPage() {
   const { t } = useTranslation();
   const { register } = useAuth();
@@ -137,6 +139,14 @@ export function RegisterPage() {
             />
             <span>{t("auth.acceptTermsLabel")} *</span>
           </label>
+          <a
+            href={TERMS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.checkboxLink}
+          >
+            {t("auth.acceptTermsLink")}
+          </a>
           {termsError ? (
             <span id={termsErrorId} role="alert" className={styles.checkboxError}>
               {termsError}

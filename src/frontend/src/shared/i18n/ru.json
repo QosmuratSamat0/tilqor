@@ -58,6 +58,7 @@
     "displayNameHint": "Будет показано в словаре рядом с принятыми терминами.",
     "passwordLabel": "Пароль",
     "acceptTermsLabel": "Я принимаю условия публикации вклада под открытой лицензией CC BY-SA 4.0",
+    "acceptTermsLink": "Прочитать условия лицензии CC BY-SA 4.0",
     "acceptTermsRequired": "Необходимо принять условия публикации, чтобы зарегистрироваться.",
     "loginButton": "Войти",
     "loginSubmitting": "Вход...",
