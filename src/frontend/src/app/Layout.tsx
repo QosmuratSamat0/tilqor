@@ -40,6 +40,14 @@ export function Layout() {
                 {t("nav.home")}
               </NavLink>
               <NavLink
+                to="/practice"
+                className={({ isActive }) =>
+                  `${styles.navLink} ${isActive ? styles.navLinkActive : ""}`.trim()
+                }
+              >
+                {t("nav.practice")}
+              </NavLink>
+              <NavLink
                 to="/tasks"
                 className={({ isActive }) =>
                   `${styles.navLink} ${isActive ? styles.navLinkActive : ""}`.trim()

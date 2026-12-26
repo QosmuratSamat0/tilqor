@@ -15,6 +15,11 @@ export type WordOfTheDay = components["schemas"]["WordOfTheDay"];
 export type TopWord = components["schemas"]["TopWord"];
 export type ConnectorHint = components["schemas"]["ConnectorHint"];
 
+export type DailyTest = components["schemas"]["DailyTest"];
+export type TestQuestion = components["schemas"]["TestQuestion"];
+export type TaskAnswerResult = components["schemas"]["TaskAnswerResult"];
+export type TestResult = components["schemas"]["TestResult"];
+
 export type Task = components["schemas"]["Task"];
 export type TaskDetail = components["schemas"]["TaskDetail"];
 export type Variant = components["schemas"]["Variant"];
@@ -225,6 +230,21 @@ export const api = {
       apiRequest<DailyCatalogue>("/api/catalogue/today/", {
         method: "GET",
         params: { date },
+      }),
+  },
+  practice: {
+    today: () => apiRequest<DailyTest>("/api/practice/today/", { method: "GET" }),
+    submit: (testId: number, answers: (number | null)[]) =>
+      apiRequest<TestResult>(`/api/practice/${testId}/attempt/`, {
+        method: "POST",
+        body: { answers },
+      }),
+    taskQuestion: (taskId: number) =>
+      apiRequest<TestQuestion>(`/api/practice/tasks/${taskId}/`, { method: "GET" }),
+    checkTask: (taskId: number, answer: string | null) =>
+      apiRequest<TaskAnswerResult>(`/api/practice/tasks/${taskId}/`, {
+        method: "POST",
+        body: { answer },
       }),
   },
   tasks: {

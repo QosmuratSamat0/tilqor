@@ -12,6 +12,7 @@
   },
   "nav": {
     "home": "",
+    "practice": "",
     "tasks": "",
     "review": "",
     "my": "",
@@ -75,12 +76,15 @@
   "home": {
     "heroTitle": "",
     "heroSubtitle": "",
+    "startTestCta": "",
     "browseTasksCta": "",
     "openDictionaryCta": "",
     "dailyGoalTitle": "",
     "dailyGoalProgress": "",
+    "dailyGoalPending": "",
     "dailyGoalAnonHint": "",
     "dailyGoalAction": "",
+    "dailyGoalReview": "",
     "domainsTitle": "",
     "domainCardAction": "",
     "wordOfTheDayTitle": "",
@@ -93,6 +97,33 @@
     "connectorHintsTitle": "",
     "connectorHintsEmpty": "",
     "connectorExampleLabel": ""
+  },
+  "practice": {
+    "title": "",
+    "subtitle": "",
+    "emptyTitle": "",
+    "emptyDescription": "",
+    "chooseKazakh": "",
+    "chooseRussian": "",
+    "questionNumber": "",
+    "progressLabel": "",
+    "dontKnow": "",
+    "back": "",
+    "next": "",
+    "finish": "",
+    "submitting": "",
+    "score": "",
+    "comeBack": "",
+    "reviewTitle": "",
+    "correct": "",
+    "incorrect": "",
+    "yourAnswer": "",
+    "rightAnswer": "",
+    "notVerified": "",
+    "openTerm": "",
+    "contributeLink": "",
+    "taskQuizTitle": "",
+    "check": ""
   },
   "tasks": {
     "title": "",
@@ -241,7 +272,10 @@
       "reviewer_required": "",
       "self_review": "",
       "already_reviewed": "",
-      "review_closed": ""
+      "review_closed": "",
+      "test_already_completed": "",
+      "test_closed": "",
+      "answers_mismatch": ""
     }
   }
 }

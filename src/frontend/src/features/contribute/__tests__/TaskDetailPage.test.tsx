@@ -8,6 +8,41 @@ import { TaskDetailPage } from "../TaskDetailPage";
 describe("TaskDetailPage (translation and term flows)", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    vi.spyOn(api.practice, "taskQuestion").mockRejectedValue(
+      parseErrorPayload(404, { detail: "No question for this task.", code: "not_found" })
+    );
+  });
+
+  it("asks a four-option question first and shows the real variants after the answer", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(api.tasks, "detail").mockResolvedValue({
+      id: 22, type: "term", domain: "it", text_ru: "база данных", definition: "",
+      created_at: "2026-04-01T10:00:00Z", own_contribution: null,
+      variants: ["дерекқор", "деректер базасы"].map((text_kk, id) => ({ id, text_kk,
+        status: "submitted", public_name: "Tilqor team", created_at: "2026-04-01T10:00:00Z" })),
+    });
+    vi.spyOn(api.practice, "taskQuestion").mockResolvedValue({
+      kind: "ru_to_kk", domain: "it", prompt: "база данных", hint: "",
+      options: ["қосымша", "дерекқор", "бағдарлама", "жаңарту"],
+    });
+    const check = vi.spyOn(api.practice, "checkTask").mockResolvedValue({
+      is_correct: false, correct_text: "дерекқор", is_verified: true,
+    });
+    const preference = vi.spyOn(api.tasks, "setPreference");
+    renderWithProviders(<TaskDetailPage />, { route: "/tasks/22", path: "/tasks/:id" });
+
+    expect(await screen.findByRole("radio", { name: "қосымша" })).toBeInTheDocument();
+    expect(screen.getAllByRole("radio")).toHaveLength(5);
+    expect(screen.queryByText("деректер базасы")).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("radio", { name: "қосымша" }));
+    await user.click(screen.getByRole("button", { name: "Проверить" }));
+    expect(check).toHaveBeenCalledWith(22, "қосымша");
+    expect(await screen.findByText("Правильный ответ: дерекқор")).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "деректер базасы" })).toBeInTheDocument();
+    expect(screen.getByRole("textbox")).toBeInTheDocument();
+    expect(preference).not.toHaveBeenCalled();
   });
 
   it("hides other variants before translation submission and shows warnings + variants after submission", async () => {

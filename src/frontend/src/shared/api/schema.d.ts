@@ -246,6 +246,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/practice/{test_id}/attempt/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["practice_attempt_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/practice/tasks/{task_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["practice_task_question_retrieve"];
+        put?: never;
+        post: operations["practice_task_answer_check"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/practice/today/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["practice_today_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/reviews/": {
         parameters: {
             query?: never;
@@ -401,6 +449,13 @@ export interface components {
             readonly top_words: components["schemas"]["TopWord"][];
             readonly connector_hints: components["schemas"]["ConnectorHint"][];
         };
+        DailyTest: {
+            readonly id: number | null;
+            /** Format: date */
+            readonly date: string;
+            readonly questions: components["schemas"]["TestQuestion"][];
+            readonly result: components["schemas"]["TestResult"] | null;
+        };
         DatasetJson: {
             readonly records: components["schemas"]["ExportRecord"][];
         };
@@ -510,6 +565,12 @@ export interface components {
             status: string;
             database: string;
         };
+        /**
+         * @description * `ru_to_kk` - ru_to_kk
+         *     * `kk_to_ru` - kk_to_ru
+         * @enum {string}
+         */
+        KindEnum: "ru_to_kk" | "kk_to_ru";
         LoginRequest: {
             username: string;
             password: string;
@@ -662,6 +723,15 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        TaskAnswerInputRequest: {
+            /** @description Text of the chosen option; null means "don't know". */
+            answer: string | null;
+        };
+        TaskAnswerResult: {
+            readonly is_correct: boolean;
+            readonly correct_text: string;
+            readonly is_verified: boolean;
+        };
         TaskDetail: {
             readonly id: number;
             readonly type: components["schemas"]["TypeEnum"];
@@ -672,6 +742,31 @@ export interface components {
             readonly created_at: string;
             readonly variants: components["schemas"]["Variant"][];
             readonly own_contribution: components["schemas"]["OwnContributionSummary"] | null;
+        };
+        TestAnswerResult: {
+            readonly chosen: number | null;
+            readonly correct: number;
+            readonly is_correct: boolean;
+            /** @description False while the Kazakh variant is still awaiting review. */
+            readonly is_verified: boolean;
+            readonly term_id: number;
+        };
+        TestAttemptInputRequest: {
+            /** @description Chosen option index per question, in order; null means "don't know". */
+            answers: (number | null)[];
+        };
+        /** @description A question as shown before answering; the correct option is not exposed. */
+        TestQuestion: {
+            readonly kind: components["schemas"]["KindEnum"];
+            readonly domain: components["schemas"]["DomainEnum"];
+            readonly prompt: string;
+            readonly hint: string;
+            readonly options: string[];
+        };
+        TestResult: {
+            readonly score: number;
+            readonly total: number;
+            readonly answers: components["schemas"]["TestAnswerResult"][];
         };
         TextInputRequest: {
             text_kk: string;
@@ -1168,6 +1263,180 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    practice_attempt_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                test_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TestAttemptInputRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TestAttemptInputRequest"];
+                "multipart/form-data": components["schemas"]["TestAttemptInputRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestResult"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldErrors"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+        };
+    };
+    practice_task_question_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestQuestion"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+        };
+    };
+    practice_task_answer_check: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskAnswerInputRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TaskAnswerInputRequest"];
+                "multipart/form-data": components["schemas"]["TaskAnswerInputRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskAnswerResult"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldErrors"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+        };
+    };
+    practice_today_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyTest"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
                 };
             };
         };
