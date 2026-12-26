@@ -44,4 +44,4 @@ Current numbers: 418 reference pairs. 124 of them are in the evaluation set and 
 2. Team-written rows (`is_original=true`, or an empty `source` for terms) have no licence.
 3. Seed data never becomes accepted on load. Terms and sentences go through the normal review and voting.
 4. Reference translations stay in `evaluation/` and are not shown to users.
-5. `terms.csv` and `connectors.csv` currently contain only the header. Terms and connector hints still have to be written by the team and checked by a native speaker.
+5. `terms.csv` and `connectors.csv` are written by the team with AI help and are proposals, see `seed/README.md`.
