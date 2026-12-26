@@ -87,6 +87,12 @@
   margin: 0;
 }
 
+.taskOwnStatus {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  margin: var(--space-2) 0 0;
+}
+
 .taskLink {
   display: inline-flex;
   align-items: center;
