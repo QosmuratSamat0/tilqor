@@ -65,6 +65,7 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.contributions",
     "apps.glossary",
+    "apps.practice",
     "apps.verification",
     "apps.exports",
     "apps.evaluation",
@@ -180,6 +181,9 @@ CONTRIBUTION_MAX_LENGTH_TRANSLATION = 1000
 CONTRIBUTION_MAX_LENGTH_TERM = 200
 RUSSIAN_CONNECTORS = ["и", "но", "что", "потому что", "который", "или", "если"]
 TASK_LIST_PAGE_SIZE = 20
+
+# Daily practice test.
+DAILY_TEST_QUESTIONS = 10
 
 # Publication terms and dataset licence (FR-06, FR-20, NFR-12).
 PUBLICATION_TERMS_VERSION = "2026-11"
