@@ -4,7 +4,7 @@ Reads the filled labelling sheet, checks that every record has a decision and th
 labeller's name, qualification and date are given, then writes:
     data/evaluation/records.csv          - records with reference_decision, labelled_by/at
     data/evaluation/reference_edits.csv  - the labeller's corrected text for "edit" records
-and prints the SHA-256 of records.csv for the README (the frozen version).
+and prints the SHA-256 of records.csv for DATASET.md (the frozen version).
 
 Nothing is filled in automatically: a missing decision stops the script.
 
