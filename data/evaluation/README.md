@@ -1,5 +1,8 @@
 # Reproducible quality-model evaluation
 
+The TIL-25 dataset (records, sources, licences, how the labels are made) is described in
+[DATASET.md](DATASET.md). Its labels are not final yet.
+
 TIL-26 implements FR-25/FR-26 using pure Python plus the existing Django command
 runner. It adds no dependency, model or migration. Commands do not query the DB;
 `make check` still needs local PostgreSQL for the rest of the backend suite.
