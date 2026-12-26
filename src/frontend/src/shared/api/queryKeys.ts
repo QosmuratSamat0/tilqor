@@ -7,6 +7,7 @@ export const queryKeys = {
   },
   practice: {
     today: ["practice", "today"] as const,
+    progress: ["practice", "progress"] as const,
     task: (taskId: number) => ["practice", "task", taskId] as const,
   },
   tasks: {

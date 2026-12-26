@@ -5,6 +5,7 @@ from rest_framework.views import APIView
 
 from apps.practice.api.serializers import (
     DailyTestSerializer,
+    PracticeProgressSerializer,
     TaskAnswerInputSerializer,
     TaskAnswerResultSerializer,
     TestAttemptInputSerializer,
@@ -12,6 +13,7 @@ from apps.practice.api.serializers import (
     TestResultSerializer,
 )
 from apps.practice.errors import PracticeError
+from apps.practice.selectors import user_progress
 from apps.practice.services import (
     check_task_answer,
     get_task_question,
@@ -29,6 +31,16 @@ class TodayTestView(APIView):
     )
     def get(self, request):
         return Response(DailyTestSerializer(get_today_test(user=request.user)).data)
+
+
+class ProgressView(APIView):
+    @extend_schema(
+        tags=["practice"],
+        operation_id="practice_progress_retrieve",
+        responses={200: PracticeProgressSerializer, 403: DetailErrorSerializer},
+    )
+    def get(self, request):
+        return Response(PracticeProgressSerializer(user_progress(request.user)).data)
 
 
 class TestAttemptView(APIView):

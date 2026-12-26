@@ -5,6 +5,7 @@ import { api, type DomainEnum } from "../../shared/api/client";
 import { queryKeys } from "../../shared/api/queryKeys";
 import { useAuth } from "../auth/AuthContext";
 import { DailyShowcase } from "../daily/DailyShowcase";
+import { LevelProgress } from "../practice/LevelProgress";
 import styles from "./HomePage.module.css";
 
 const DOMAINS: DomainEnum[] = ["it", "medicine", "engineering", "everyday"];
@@ -62,6 +63,7 @@ export function HomePage() {
           ) : (
             <p>{t("home.dailyGoalPending")}</p>
           )}
+          {user ? <LevelProgress /> : null}
           <div>
             <Link to="/practice">
               {result ? t("home.dailyGoalReview") : t("home.dailyGoalAction")}
