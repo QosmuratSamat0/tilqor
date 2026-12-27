@@ -16,6 +16,7 @@ import {
   Field,
   StatusBadge,
 } from "../../shared/ui";
+import { TermQuiz } from "../practice/TermQuiz";
 import styles from "./ContributePages.module.css";
 
 export function TaskDetailPage() {
@@ -34,6 +35,7 @@ function TaskDetailContent({ id }: { id: string | undefined }) {
   const [warnings, setWarnings] = useState<string[]>([]);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [detailError, setDetailError] = useState<string | null>(null);
+  const [quizAnswered, setQuizAnswered] = useState(false);
   const [chosenVersionId, setChosenVersionId] = useState<number | null>(null);
   const [preferenceSubmittingId, setPreferenceSubmittingId] = useState<
     number | null
@@ -51,6 +53,13 @@ function TaskDetailContent({ id }: { id: string | undefined }) {
     queryKey: queryKeys.tasks.detail(taskId),
     queryFn: () => api.tasks.detail(taskId),
     enabled: Number.isFinite(taskId) && taskId > 0,
+  });
+
+  // Without a question (too few terms, or an error) the task works as a plain choice.
+  const { data: question, isLoading: questionLoading } = useQuery({
+    queryKey: queryKeys.practice.task(taskId),
+    queryFn: () => api.practice.taskQuestion(taskId),
+    enabled: task?.type === "term",
   });
 
   async function handleContributionSubmit(event: FormEvent<HTMLFormElement>) {
@@ -137,6 +146,10 @@ function TaskDetailContent({ id }: { id: string | undefined }) {
   const isTranslation = task.type === "translation";
   const ownContribution = task.own_contribution ?? submittedOwn;
   const hasSubmittedOwn = ownContribution != null;
+  const showQuiz = !isTranslation && !hasSubmittedOwn && Boolean(question);
+  // The real variants would give the answer away, so they appear after answering.
+  const showTermVariants =
+    !isTranslation && !questionLoading && (!showQuiz || quizAnswered);
   const showTranslationVariants =
     isTranslation && (hasSubmittedOwn || task.variants.length > 0);
 
@@ -259,7 +272,15 @@ function TaskDetailContent({ id }: { id: string | undefined }) {
         </section>
       ) : null}
 
-      {!isTranslation ? (
+      {showQuiz && question ? (
+        <TermQuiz
+          taskId={taskId}
+          question={question}
+          onAnswered={() => setQuizAnswered(true)}
+        />
+      ) : null}
+
+      {showTermVariants ? (
         <>
           <section
             className={styles.variantsSection}

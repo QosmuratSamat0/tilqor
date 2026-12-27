@@ -1,65 +1,24 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import {
-  api,
-  type DomainEnum,
-  type OwnContribution,
-} from "../../shared/api/client";
+import { api, type DomainEnum } from "../../shared/api/client";
 import { queryKeys } from "../../shared/api/queryKeys";
 import { useAuth } from "../auth/AuthContext";
 import { DailyShowcase } from "../daily/DailyShowcase";
 import styles from "./HomePage.module.css";
 
 const DOMAINS: DomainEnum[] = ["it", "medicine", "engineering", "everyday"];
-export const DAILY_TARGET = 10;
-
-const almatyDateFormatter = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Asia/Almaty",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
-
-export function toAlmatyDateKey(value: Date | string): string {
-  const date = typeof value === "string" ? new Date(value) : value;
-  if (Number.isNaN(date.getTime())) {
-    return "";
-  }
-  return almatyDateFormatter.format(date);
-}
-
-export function countTodayContributions(
-  contributions: OwnContribution[],
-  now: Date = new Date()
-): number {
-  const todayKey = toAlmatyDateKey(now);
-  return contributions.filter((contribution) => {
-    const firstVersion =
-      contribution.versions.find((v) => v.number === 1) ??
-      contribution.versions[0];
-    const timestamp = firstVersion?.created_at ?? contribution.created_at;
-    return toAlmatyDateKey(timestamp) === todayKey;
-  }).length;
-}
 
 export function HomePage() {
   const { t } = useTranslation();
   const { user } = useAuth();
 
-  const { data: myContributions } = useQuery({
-    queryKey: queryKeys.contributions.me,
-    queryFn: () => api.contributions.me(),
+  const { data: test } = useQuery({
+    queryKey: queryKeys.practice.today,
+    queryFn: () => api.practice.today(),
     enabled: Boolean(user),
   });
-
-  const doneCount = myContributions
-    ? countTodayContributions(myContributions)
-    : 0;
-  const clampedProgress = Math.min(
-    100,
-    Math.round((doneCount / DAILY_TARGET) * 100)
-  );
+  const result = test?.result;
 
   return (
     <div>
@@ -69,8 +28,14 @@ export function HomePage() {
           <p className={styles.heroSubtitle}>{t("home.heroSubtitle")}</p>
           <div className={styles.ctaGroup}>
             <Link
-              to="/tasks"
+              to="/practice"
               className={`${styles.ctaLink} ${styles.ctaPrimary}`}
+            >
+              {t("home.startTestCta")}
+            </Link>
+            <Link
+              to="/tasks"
+              className={`${styles.ctaLink} ${styles.ctaSecondary}`}
             >
               {t("home.browseTasksCta")}
             </Link>
@@ -85,32 +50,22 @@ export function HomePage() {
 
         <aside className={styles.goalCard} aria-label={t("home.dailyGoalTitle")}>
           <h2 className={styles.goalTitle}>{t("home.dailyGoalTitle")}</h2>
-          {user ? (
-            <>
-              <p>
-                {t("home.dailyGoalProgress", {
-                  done: doneCount,
-                  target: DAILY_TARGET,
-                })}
-              </p>
-              <div
-                className={styles.progressTrack}
-                role="progressbar"
-                aria-valuenow={Math.min(doneCount, DAILY_TARGET)}
-                aria-valuemin={0}
-                aria-valuemax={DAILY_TARGET}
-              >
-                <div
-                  className={styles.progressBar}
-                  style={{ width: `${clampedProgress}%` }}
-                />
-              </div>
-            </>
-          ) : (
+          {!user ? (
             <p>{t("home.dailyGoalAnonHint")}</p>
+          ) : result ? (
+            <p>
+              {t("home.dailyGoalProgress", {
+                score: result.score,
+                total: result.total,
+              })}
+            </p>
+          ) : (
+            <p>{t("home.dailyGoalPending")}</p>
           )}
           <div>
-            <Link to="/tasks">{t("home.dailyGoalAction")}</Link>
+            <Link to="/practice">
+              {result ? t("home.dailyGoalReview") : t("home.dailyGoalAction")}
+            </Link>
           </div>
         </aside>
       </section>

@@ -5,6 +5,10 @@ export const queryKeys = {
   catalogue: {
     today: (date?: string) => ["catalogue", "today", date ?? "current"] as const,
   },
+  practice: {
+    today: ["practice", "today"] as const,
+    task: (taskId: number) => ["practice", "task", taskId] as const,
+  },
   tasks: {
     list: (filters: { domain?: string; type?: string; page?: number }) =>
       ["tasks", "list", filters] as const,

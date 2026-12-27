@@ -6,6 +6,7 @@ import { RegisterPage } from "../features/auth/RegisterPage";
 import { ProtectedRoute } from "../features/auth/ProtectedRoute";
 import { TaskListPage } from "../features/contribute/TaskListPage";
 import { TaskDetailPage } from "../features/contribute/TaskDetailPage";
+import { PracticePage } from "../features/practice/PracticePage";
 import { ReviewPage } from "../features/review/ReviewPage";
 import { MyContributionsPage } from "../features/my/MyContributionsPage";
 import { DictionaryListPage } from "../features/glossary/DictionaryListPage";
@@ -19,6 +20,14 @@ export const routes: RouteObject[] = [
       { index: true, element: <HomePage /> },
       { path: "login", element: <LoginPage /> },
       { path: "register", element: <RegisterPage /> },
+      {
+        path: "practice",
+        element: (
+          <ProtectedRoute>
+            <PracticePage />
+          </ProtectedRoute>
+        ),
+      },
       {
         path: "tasks",
         element: (

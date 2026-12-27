@@ -9,6 +9,7 @@ import {
   ErrorMessage,
   Pagination,
   Select,
+  StatusBadge,
 } from "../../shared/ui";
 import styles from "./ContributePages.module.css";
 
@@ -33,6 +34,18 @@ export function TaskListPage() {
         page,
       }),
   });
+
+  // Own submissions only mark tasks as done; the list stays usable if they fail to load.
+  const { data: ownContributions } = useQuery({
+    queryKey: queryKeys.contributions.me,
+    queryFn: () => api.contributions.me(),
+  });
+  const ownStatusByTask = new Map(
+    (ownContributions ?? []).map((own) => [
+      own.task_id,
+      own.versions[own.versions.length - 1]?.status,
+    ])
+  );
 
   function updateFilter(key: "domain" | "type", value: string) {
     const next = new URLSearchParams(searchParams);
@@ -113,31 +126,39 @@ export function TaskListPage() {
         ) : (
           <>
             <ul className={styles.taskList}>
-              {data.results.map((task) => (
-                <li key={task.id} className={styles.taskCard}>
-                  <div className={styles.taskInfo}>
-                    <div className={styles.badges}>
-                      <span className={styles.domainBadge}>
-                        {t(`domains.${task.domain}`, {
-                          defaultValue: task.domain,
-                        })}
-                      </span>
-                      <span className={styles.typeBadge}>
-                        {t(`taskTypes.${task.type}`, {
-                          defaultValue: task.type,
-                        })}
-                      </span>
+              {data.results.map((task) => {
+                const ownStatus = ownStatusByTask.get(task.id);
+                return (
+                  <li key={task.id} className={styles.taskCard}>
+                    <div className={styles.taskInfo}>
+                      <div className={styles.badges}>
+                        <span className={styles.domainBadge}>
+                          {t(`domains.${task.domain}`, {
+                            defaultValue: task.domain,
+                          })}
+                        </span>
+                        <span className={styles.typeBadge}>
+                          {t(`taskTypes.${task.type}`, {
+                            defaultValue: task.type,
+                          })}
+                        </span>
+                      </div>
+                      <p className={styles.taskText}>{task.text_ru}</p>
+                      {task.definition ? (
+                        <p className={styles.taskDef}>{task.definition}</p>
+                      ) : null}
+                      {ownStatus ? (
+                        <p className={styles.taskOwnStatus}>
+                          {t("contribute.ownStatus")} <StatusBadge status={ownStatus} />
+                        </p>
+                      ) : null}
                     </div>
-                    <p className={styles.taskText}>{task.text_ru}</p>
-                    {task.definition ? (
-                      <p className={styles.taskDef}>{task.definition}</p>
-                    ) : null}
-                  </div>
-                  <Link to={`/tasks/${task.id}`} className={styles.taskLink}>
-                    {t("tasks.openTaskButton")}
-                  </Link>
-                </li>
-              ))}
+                    <Link to={`/tasks/${task.id}`} className={styles.taskLink}>
+                      {t("tasks.openTaskButton")}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
             <Pagination
               page={page}
