@@ -123,7 +123,13 @@
     "openTerm": "",
     "contributeLink": "",
     "taskQuizTitle": "",
-    "check": ""
+    "check": "",
+    "level": "",
+    "levelPoints": "",
+    "levelProgressLabel": "",
+    "pointsToNext": "",
+    "newLevel": "",
+    "pointsRule": ""
   },
   "tasks": {
     "title": "",

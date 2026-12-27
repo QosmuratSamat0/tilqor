@@ -49,6 +49,19 @@ class TaskAnswerResultSerializer(serializers.Serializer):
     is_verified = serializers.BooleanField(read_only=True)
 
 
+class PracticeProgressSerializer(serializers.Serializer):
+    level = serializers.IntegerField(read_only=True)
+    points = serializers.IntegerField(
+        read_only=True, help_text="All points, one per correct answer."
+    )
+    level_points = serializers.IntegerField(
+        read_only=True, help_text="Points collected inside the current level."
+    )
+    level_size = serializers.IntegerField(
+        read_only=True, help_text="Points needed to finish the current level."
+    )
+
+
 class TestAttemptInputSerializer(serializers.Serializer):
     answers = serializers.ListField(
         child=serializers.IntegerField(

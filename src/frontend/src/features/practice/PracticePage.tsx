@@ -12,6 +12,7 @@ import {
 import { queryKeys } from "../../shared/api/queryKeys";
 import { errorFeedback } from "../../shared/i18n/feedback";
 import { Button, EmptyState, ErrorMessage } from "../../shared/ui";
+import { LevelProgress } from "./LevelProgress";
 import styles from "./PracticePage.module.css";
 
 export function PracticePage() {
@@ -26,6 +27,8 @@ export function PracticePage() {
       <header className={styles.header}>
         <h1 className={styles.title}>{t("practice.title")}</h1>
         <p className={styles.subtitle}>{t("practice.subtitle")}</p>
+        <LevelProgress earned={data?.result?.score} />
+        <p className={styles.subtitle}>{t("practice.pointsRule")}</p>
       </header>
 
       {isLoading ? <p role="status">{t("app.loading")}</p> : null}
@@ -108,6 +111,8 @@ function Quiz({ testId, questions }: { testId: number; questions: TestQuestion[]
         testId,
         answers.map((answer) => answer ?? null)
       );
+      // Refresh the level first, so the result never appears next to old points.
+      await queryClient.invalidateQueries({ queryKey: queryKeys.practice.progress });
       queryClient.setQueryData<DailyTest>(queryKeys.practice.today, (previous) =>
         previous ? { ...previous, result } : previous
       );

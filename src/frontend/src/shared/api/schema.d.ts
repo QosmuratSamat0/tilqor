@@ -262,6 +262,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/practice/progress/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["practice_progress_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/practice/tasks/{task_id}/": {
         parameters: {
             query?: never;
@@ -628,6 +644,15 @@ export interface components {
             readonly text_kk: string;
             readonly public_name: string;
             readonly status: components["schemas"]["StatusEnum"];
+        };
+        PracticeProgress: {
+            readonly level: number;
+            /** @description All points, one per correct answer. */
+            readonly points: number;
+            /** @description Points collected inside the current level. */
+            readonly level_points: number;
+            /** @description Points needed to finish the current level. */
+            readonly level_size: number;
         };
         Preference: {
             readonly id: number;
@@ -1317,6 +1342,33 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+        };
+    };
+    practice_progress_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PracticeProgress"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

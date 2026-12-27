@@ -1,11 +1,13 @@
 from collections import defaultdict
 
-from django.db.models import F, Q
+from django.conf import settings
+from django.db.models import F, Q, Sum
 
 from apps.contributions.domain import normalize_text
 from apps.contributions.models import ContributionVersion, Task
 from apps.contributions.selectors import eligible_versions
-from apps.practice.domain import PracticeTerm
+from apps.practice.domain import LevelProgress, PracticeTerm, level_progress
+from apps.practice.models import TestAttempt
 
 
 def _team_versions():
@@ -79,3 +81,13 @@ def practice_terms() -> list[PracticeTerm]:
             )
         )
     return terms
+
+
+def user_progress(user) -> LevelProgress:
+    """Return the practice level, counted from stored attempts, so missed days cost nothing."""
+    total = TestAttempt.objects.filter(user=user).aggregate(total=Sum("score"))["total"]
+    return level_progress(
+        total or 0,
+        first_size=settings.PRACTICE_FIRST_LEVEL_POINTS,
+        size_step=settings.PRACTICE_LEVEL_STEP,
+    )

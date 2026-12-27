@@ -17,6 +17,7 @@ export type ConnectorHint = components["schemas"]["ConnectorHint"];
 
 export type DailyTest = components["schemas"]["DailyTest"];
 export type TestQuestion = components["schemas"]["TestQuestion"];
+export type PracticeProgress = components["schemas"]["PracticeProgress"];
 export type TaskAnswerResult = components["schemas"]["TaskAnswerResult"];
 export type TestResult = components["schemas"]["TestResult"];
 
@@ -239,6 +240,8 @@ export const api = {
         method: "POST",
         body: { answers },
       }),
+    progress: () =>
+      apiRequest<PracticeProgress>("/api/practice/progress/", { method: "GET" }),
     taskQuestion: (taskId: number) =>
       apiRequest<TestQuestion>(`/api/practice/tasks/${taskId}/`, { method: "GET" }),
     checkTask: (taskId: number, answer: string | null) =>

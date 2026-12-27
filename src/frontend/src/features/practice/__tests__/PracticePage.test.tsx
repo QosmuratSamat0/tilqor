@@ -54,6 +54,9 @@ async function answerAll() {
 describe("PracticePage", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    vi.spyOn(api.practice, "progress")
+      .mockResolvedValueOnce({ level: 1, points: 49, level_points: 49, level_size: 50 })
+      .mockResolvedValue({ level: 2, points: 50, level_points: 0, level_size: 70 });
   });
 
   it("sends the chosen options and shows the score with the right answers", async () => {
@@ -64,6 +67,7 @@ describe("PracticePage", () => {
 
     expect(submit).toHaveBeenCalledWith(7, [1, null]);
     expect(await screen.findByText("Ваш результат: 1 из 2")).toBeInTheDocument();
+    expect(await screen.findByText("Новый уровень: 2!")).toBeInTheDocument();
     expect(screen.getByText("Ваш ответ: Не знаю")).toBeInTheDocument();
     expect(screen.getByText("Правильный ответ: квартира")).toBeInTheDocument();
     expect(screen.getAllByText(/ещё проходит проверку/)).toHaveLength(1);

@@ -184,6 +184,9 @@ TASK_LIST_PAGE_SIZE = 20
 
 # Daily practice test.
 DAILY_TEST_QUESTIONS = 10
+# One point per correct answer; level 2 takes 50 points, each next level 20 more.
+PRACTICE_FIRST_LEVEL_POINTS = 50
+PRACTICE_LEVEL_STEP = 20
 
 # Publication terms and dataset licence (FR-06, FR-20, NFR-12).
 PUBLICATION_TERMS_VERSION = "2026-11"
