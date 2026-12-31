@@ -1,0 +1,340 @@
+/* Coloured patches sewn together, like a felt carpet */
+.felt {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.felt h1,
+.felt h2,
+.felt p {
+  margin: 0;
+}
+
+.felt h2 {
+  font-size: clamp(1.3125rem, 2vw, 1.625rem);
+}
+
+.patch {
+  position: relative;
+  display: grid;
+  gap: 0.875rem;
+  align-content: center;
+  justify-items: start;
+  min-width: 0;
+  padding: clamp(1.375rem, 2.4vw, 2.125rem);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* The seam */
+.patch::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 2px dashed currentColor;
+  border-radius: 6px;
+  opacity: 0.25;
+  pointer-events: none;
+}
+
+.patch > * {
+  max-width: 100%;
+}
+
+.day {
+  --color-focus: #ffffff;
+  grid-column: span 8;
+  grid-template-columns: minmax(8.75rem, 15.625rem) minmax(0, 1fr);
+  gap: clamp(1.125rem, 3vw, 2.5rem);
+  align-items: center;
+  background-color: var(--color-deep);
+  color: #ffffff;
+}
+
+.dayText {
+  display: grid;
+  gap: 0.875rem;
+  justify-items: start;
+  min-width: 0;
+}
+
+.greeting {
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+}
+
+.lead {
+  font-size: var(--text-lg);
+}
+
+.placeholder {
+  width: 100%;
+  opacity: 0.17;
+}
+
+.word {
+  grid-column: span 4;
+  background-color: var(--color-turquoise);
+}
+
+/* Light patches keep dark text in dark mode too. */
+.word,
+.connectors {
+  --color-text: var(--color-ink);
+  --color-text-muted: var(--color-ink);
+  --color-border-strong: var(--color-ink);
+  --color-surface: #ffffff;
+  --color-surface-subtle: rgba(255, 255, 255, 0.4);
+  --color-bg: #ffffff;
+  --color-focus: var(--color-ink);
+  color: var(--color-ink);
+}
+
+.word > :not(.background) {
+  position: relative;
+  z-index: 1;
+}
+
+.background {
+  position: absolute;
+  right: -40px;
+  bottom: -50px;
+  width: 230px;
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.felt .smallTitle {
+  font-size: var(--text-lg);
+}
+
+.wordKk {
+  font-family: var(--font-head);
+  font-size: clamp(1.75rem, 2.8vw, 2.375rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.wordRu {
+  font-size: var(--text-lg);
+}
+
+.waiting {
+  grid-column: span 5;
+  align-content: start;
+  justify-items: stretch;
+  background-color: var(--color-surface-subtle);
+}
+
+.waitingList {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.waitingList:empty {
+  display: none;
+}
+
+.waitingRow {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  gap: 0.875rem;
+  align-items: center;
+  padding: var(--space-2);
+  border-radius: 0.75rem;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.waitingRow:hover {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+.waitingBadge {
+  display: grid;
+  place-items: center;
+  height: 3.25rem;
+  border-radius: 10px;
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  font-family: var(--font-head);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.nothing {
+  display: grid;
+  gap: 0.875rem;
+  justify-items: start;
+}
+
+.connectors {
+  grid-column: span 7;
+  align-content: start;
+  background-color: var(--color-pink);
+}
+
+.say {
+  font-family: var(--font-head);
+  font-size: clamp(1.3125rem, 2.3vw, 1.875rem);
+  line-height: 1.45;
+}
+
+.say b {
+  display: inline-block;
+  padding: 0 0.3em;
+  border-radius: 9px;
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  animation: rise 0.5s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(60%) rotate(8deg);
+  }
+}
+
+.felt .example {
+  margin-top: var(--space-3);
+  font-family: var(--font-head);
+  font-size: var(--text-xl);
+  font-weight: 500;
+}
+
+.felt .exampleRu {
+  margin-top: var(--space-1);
+}
+
+.whiteButton,
+.darkButton,
+.redButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.6875rem 1.375rem;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  transition: transform 0.15s ease;
+}
+
+.whiteButton:hover,
+.darkButton:hover,
+.redButton:hover {
+  transform: translateY(-2px);
+}
+
+.whiteButton,
+.whiteButton:hover {
+  background-color: #ffffff;
+  color: var(--color-ink);
+}
+
+.darkButton,
+.darkButton:hover {
+  position: relative;
+  background-color: var(--color-ink);
+  color: #ffffff;
+}
+
+.redButton,
+.redButton:hover {
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+.felt .topicsTitle,
+.fullWidth {
+  grid-column: 1 / -1;
+}
+
+.felt .topicsTitle {
+  margin: 1.375rem 0 var(--space-2);
+}
+
+.topic {
+  grid-column: span 3;
+  align-content: end;
+  gap: var(--space-1);
+  min-height: 10.625rem;
+  font-family: var(--font-head);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: transform 0.25s ease;
+}
+
+.topic:hover {
+  transform: translateY(-4px);
+}
+
+.topic small {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.topicMotif {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 6.75rem;
+  transition: transform 0.6s ease;
+}
+
+.topic:hover .topicMotif {
+  transform: rotate(90deg);
+}
+
+.loadError {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.loadError > [role="alert"] {
+  margin: 0;
+}
+
+@media (max-width: 1100px) {
+  .day,
+  .word,
+  .waiting,
+  .connectors {
+    grid-column: 1 / -1;
+  }
+
+  .topic {
+    grid-column: span 6;
+    min-height: 8.5rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .day {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+  }
+
+  .greeting {
+    font-size: 1.4375rem;
+  }
+
+  .topicMotif {
+    width: 4.5rem;
+  }
+}

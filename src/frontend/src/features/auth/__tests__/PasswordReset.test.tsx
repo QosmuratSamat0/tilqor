@@ -72,12 +72,12 @@ describe("password reset (TIL-39)", () => {
   it("saves the new password and goes to the sign-in page", async () => {
     const confirm = vi.spyOn(api.auth, "confirmPasswordReset").mockResolvedValue(undefined);
     const queryClient = renderApp(LINK);
-    queryClient.setQueryData(["contributions", "me"], ["private"]);
+    queryClient.setQueryData(["private"], "data");
 
     await fillPasswords("Zhana-Qupiya-2027");
 
     expect(await screen.findByRole("status")).toHaveTextContent("Пароль изменён");
-    expect(queryClient.getQueryData(["contributions", "me"])).toBeUndefined();
+    expect(queryClient.getQueryData(["private"])).toBeUndefined();
     expect(screen.getByRole("heading", { name: "Вход в Tilqor" })).toBeInTheDocument();
     expect(confirm).toHaveBeenCalledWith({
       uid: "MQ", token: "abc-def", password: "Zhana-Qupiya-2027",

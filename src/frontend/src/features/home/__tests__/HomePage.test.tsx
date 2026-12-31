@@ -1,22 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
-import { api, type CurrentUser, type DailyTest } from "../../../shared/api/client";
+import { api } from "../../../shared/api/client";
 import { renderWithProviders } from "../../../test/renderWithProviders";
 import { HomePage } from "../HomePage";
 
-const user: CurrentUser = {
-  id: 1,
-  username: "arman",
-  email: "arman@example.com",
-  display_name: "Arman",
-  role: "participant",
-  accepted_terms: true,
-  accepted_terms_version: "1.0",
-};
-
-const test: DailyTest = { id: 7, date: "2026-11-04", questions: [], result: null };
-
-describe("HomePage daily test", () => {
+describe("HomePage", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     vi.spyOn(api.catalogue, "today").mockResolvedValue({
@@ -27,33 +15,15 @@ describe("HomePage daily test", () => {
     });
   });
 
-  it("asks anonymous users to log in and does not request the test", () => {
-    const today = vi.spyOn(api.practice, "today").mockResolvedValue(test);
+  it("asks visitors to log in and does not request the daily test", () => {
+    const today = vi.spyOn(api.practice, "today");
     renderWithProviders(<HomePage />, { route: "/", path: "/", user: null });
 
     expect(screen.getByText(/Войдите в аккаунт, чтобы пройти/)).toBeInTheDocument();
-    expect(today).not.toHaveBeenCalled();
-  });
-
-  it("invites a user who has not taken today's test", () => {
-    vi.spyOn(api.practice, "today").mockResolvedValue(test);
-    renderWithProviders(<HomePage />, { route: "/", path: "/", user });
-
-    expect(screen.getByText(/ещё не проходили/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Пройти тест" })).toHaveAttribute(
       "href",
       "/practice"
     );
-  });
-
-  it("shows today's score after the test", async () => {
-    vi.spyOn(api.practice, "today").mockResolvedValue({
-      ...test,
-      result: { score: 8, total: 10, answers: [] },
-    });
-    renderWithProviders(<HomePage />, { route: "/", path: "/", user });
-
-    expect(await screen.findByText("Пройден: 8 из 10")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Посмотреть разбор" })).toBeInTheDocument();
+    expect(today).not.toHaveBeenCalled();
   });
 });

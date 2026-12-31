@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Tilqor app prototype</title>
+<meta name="claude:search" content="Clickable prototype of the Tilqor web application, a crowdsourced Russian–Kazakh dictionary, in Russian and Kazakh. After signing in, people see their day, answer translation and term tasks as cards, review others' translations, search the dictionary, and follow their contributions as tiles of a felt carpet. Moderators settle disputed records. Crimson, turquoise and aubergine, based on Kazakh syrmaq felt rugs.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#1c0a15);--soft:light-dark(#f8edf0,#2d1423);--ink:light-dark(#2a0c1e,#fdeff3);--mute:light-dark(#6f4c5e,#cfa9ba);
+--line:light-dark(#e5cdd5,#4c2a3c);--red:#c3123a;--deep:light-dark(#2a0c1e,#3a1229);--dk:#2a0c1e;--turq:#1cc3cc;--pink:#ffb3c1;--bar:light-dark(#ffb3c1,#8f0a2a);
+--head:Rubik,Onest,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html{scrollbar-gutter:stable}*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
+h1,h2,h3{font-family:var(--head);font-weight:700;line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(28px,3.2vw,40px)}h2{font-size:clamp(21px,2vw,26px)}h3{font-size:18px}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}a{color:inherit}
+:focus-visible{outline:3px solid var(--turq);outline-offset:2px}[tabindex="-1"]{outline:none}
+.mute{color:var(--mute)}.row{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}.sb{justify-content:space-between}.col{display:grid;gap:14px;align-content:start}
+.vh{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.btn{min-height:48px;padding:11px 22px;border-radius:14px;background:var(--red);color:#fff;font-weight:600;transition:transform .15s;text-decoration:none;display:inline-block}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.97)}
+.btn.w{background:#fff;color:var(--dk)}.btn.g{background:var(--soft);color:var(--ink)}.btn.d{background:var(--dk);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.link{font-weight:600;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:8px 4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:9px 16px;border-radius:99px;font-weight:600;box-shadow:inset 0 0 0 2px var(--line)}
+.chip:hover{background:var(--soft)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+
+/* shell */
+#app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+#side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--red);color:#fff;padding:22px 38px 18px 16px;display:flex;flex-direction:column;gap:22px}
+#side::after{content:"";position:fixed;left:226px;top:0;width:22px;height:100vh;background:#2a0c1e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='44'%3E%3Cpath d='M11 4l8 18-8 18-8-18z' fill='%231cc3cc'/%3E%3Cpath d='M11 14l4 8-4 8-4-8z' fill='%232a0c1e'/%3E%3Cpath d='M0-9l5 9-5 9zM22-9l-5 9 5 9zM0 35l5 9-5 9zM22 35l-5 9 5 9z' fill='%23ffb3c1'/%3E%3C/svg%3E")}
+.logo{display:flex;align-items:center;gap:10px;font:700 21px var(--head);text-decoration:none;padding-inline:10px}.logo svg{width:32px;height:32px}
+nav{display:grid;gap:4px}
+nav a{display:flex;align-items:center;gap:12px;min-height:46px;padding:9px 12px;border-radius:12px;text-decoration:none;font-weight:600}
+nav a svg{width:22px;height:22px;flex:none}nav a:hover{background:#ffffff22}nav a[aria-current]{background:#fff;color:var(--dk)}
+nav a b{margin-left:auto;background:var(--dk);color:#fff;border-radius:99px;min-width:26px;padding:1px 7px;text-align:center;font-size:14px}
+.me{margin-top:auto;display:grid;gap:8px}
+.who{display:flex;gap:10px;align-items:center;text-align:left;padding:8px;border-radius:14px;width:100%}.who:hover{background:#ffffff22}
+.ava{width:42px;height:42px;border-radius:12px;background:var(--turq);color:var(--dk);display:grid;place-items:center;flex:none;font:700 18px var(--head)}
+.who small{display:block;font-size:14px}
+#main{padding:clamp(18px,2.4vw,34px) clamp(16px,3vw,44px) 56px;max-width:1320px;width:100%;margin-inline:auto}
+.hd{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between;margin-bottom:22px}
+#top{display:none}
+@media(max-width:900px){
+ #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+ #top{display:flex;align-items:center;justify-content:space-between;background:var(--red);color:#fff;height:58px;padding-inline:10px 12px;position:sticky;top:0;z-index:15}
+ #top .who{width:auto;padding:4px}#top .ava{width:38px;height:38px}
+ #side{position:fixed;inset:auto 0 0;height:auto;z-index:20;background:var(--bg);color:var(--ink);border-top:1px solid var(--line);padding:6px 6px max(6px,env(safe-area-inset-bottom));display:block;overflow:visible}
+ #side::after,#side .logo,.me,nav a[href="#mod"]{display:none}
+ nav{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px}
+ nav a{flex-direction:column;gap:2px;font-size:13px;padding:6px 1px;text-align:center;justify-content:center;position:relative;line-height:1.2}nav a[aria-current]{background:var(--red);color:#fff}
+ nav a b{position:absolute;top:2px;left:calc(50% + 6px);margin:0;font-size:13px;min-width:22px;padding:0 5px;background:var(--turq);color:var(--dk)}
+ #main{padding-bottom:104px}
+}
+#app.focus{grid-template-columns:minmax(0,1fr)}#app.focus #side,#app.focus #top{display:none}#app.focus #main{padding:0;max-width:none}
+
+/* today: felt patchwork */
+.felt{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
+.p{position:relative;border-radius:10px;padding:clamp(22px,2.4vw,34px);overflow:hidden;display:grid;gap:14px;align-content:center;justify-items:start}
+.p::after{content:"";position:absolute;inset:7px;border:2px dashed currentColor;opacity:.25;border-radius:6px;pointer-events:none}
+.p>.bgm{position:absolute;right:-40px;bottom:-50px;width:230px;opacity:.16;pointer-events:none}
+.p.day{grid-column:span 8;background:var(--deep);color:#fff;grid-template-columns:minmax(140px,250px) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center;justify-items:stretch}
+.p.wod{grid-column:span 4;background:var(--turq);color:var(--dk)}.p.wod .big{font:700 clamp(28px,2.8vw,38px)/1.1 var(--head);overflow-wrap:anywhere}
+.p.todo{grid-column:span 5;background:var(--soft);justify-items:stretch;align-content:start}
+.p.con{grid-column:span 7;background:var(--pink);color:var(--dk);align-content:start}
+.p.th{grid-column:span 3;min-height:170px;align-content:end;text-align:left;font:700 19px/1.2 var(--head);gap:4px;transition:transform .25s}
+.p.th:hover{transform:translateY(-4px)}.p.th>svg{position:absolute;width:108px;right:4px;top:4px;transition:transform .6s}.p.th:hover>svg{transform:rotate(90deg)}
+.p.th small{font:500 15px Onest,sans-serif}
+.felt h2.full{grid-column:1/-1;margin:22px 0 8px}
+.todo a{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;text-decoration:none;padding:8px;border-radius:12px;position:relative;z-index:1}.todo a:hover{background:var(--bg)}
+.todo a>b{font:700 26px var(--head);height:52px;border-radius:10px;display:grid;place-items:center;background:var(--red);color:#fff}
+.con .chip{box-shadow:inset 0 0 0 2px #2a0c1e44}.con .chip:hover{background:#ffffff66}.con .chip[aria-pressed=true]{background:var(--dk);color:#fff}
+.say{font:500 clamp(21px,2.3vw,30px)/1.45 var(--head)}.say s{text-decoration-thickness:3px;opacity:.7}
+.say b{background:var(--red);color:#fff;border-radius:9px;padding:0 .3em;display:inline-block;animation:up .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes up{from{transform:translateY(60%) rotate(8deg);opacity:0}}
+@media(max-width:1100px){.p.day,.p.wod,.p.todo,.p.con{grid-column:1/-1}.p.th{grid-column:span 6;min-height:136px}}
+@media(max-width:560px){.p.day{grid-template-columns:104px minmax(0,1fr)}.p.day h1{font-size:23px}.p.day .orn{width:104px}.p.th>svg{width:88px}}
+
+/* ornament */
+.orn{width:100%;display:block}.orn path,.orn rect{fill:none;stroke:currentColor;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.orn .gh{opacity:.17}.orn .t{stroke:var(--turq)}.orn .new{stroke-dasharray:1;animation:draw 1s ease-out}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+/* lists */
+.li{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;padding:10px;border-radius:16px}
+.li:hover{background:var(--soft)}.li[aria-current]{background:var(--soft);box-shadow:inset 0 0 0 2px var(--turq)}
+.li b{display:block;font:500 18px/1.3 var(--head);overflow-wrap:anywhere}
+.sw1{width:48px;height:48px;border-radius:10px;display:grid;place-items:center}.sw1 svg{width:36px}
+.pill{padding:3px 12px;border-radius:99px;font-weight:600;font-size:14px;background:var(--soft);white-space:nowrap}
+.pill.accepted{background:var(--turq);color:var(--dk)}.pill.needs_edit{background:var(--pink);color:var(--dk)}.pill.rejected{background:var(--red);color:#fff}.li:hover .pill:not(.accepted,.needs_edit,.rejected){background:var(--bg)}
+.two{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(20px,3vw,44px);align-items:start}
+.panel{background:var(--soft);border-radius:22px;padding:clamp(18px,2.2vw,30px);display:grid;gap:18px;align-content:start}
+.two.rv{grid-template-columns:minmax(0,8fr) minmax(0,4fr)}.stick{position:sticky;top:24px}
+@media(max-width:1000px){.two,.two.rv{grid-template-columns:minmax(0,1fr)}.stick{position:static}.two>.first{order:-1}}
+@media(max-width:560px){.li.t3{grid-template-columns:48px minmax(0,1fr)}.li.t3 .pill{grid-column:2;justify-self:start}}
+.go{background:var(--deep);color:#fff;border-radius:16px;padding:16px 20px;display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin-bottom:22px}.go .orn{width:64px}.go p{flex:1 1 220px}
+.bars{display:grid;gap:8px}.bars li{position:relative;border-radius:12px;background:var(--bg);overflow:hidden;display:flex;justify-content:space-between;gap:12px;padding:12px 16px;font-weight:600}
+.bars li::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--bar);animation:grow .8s cubic-bezier(.2,.9,.3,1)}@keyframes grow{from{width:0}}
+.bars li>*{position:relative}.bars small{font-size:14px;font-weight:500}.bars li.my{box-shadow:0 0 0 2px var(--turq)}
+.card .bars li{background:var(--soft)}
+
+/* cards */
+.play{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,9fr);min-height:100vh}
+.left{background:var(--red);color:#fff;padding:32px;display:grid;align-content:center;justify-items:center;gap:18px;text-align:center}.left .orn{width:min(100%,290px)}.left .n{font:700 26px var(--head)}
+.stage{padding:18px clamp(16px,4vw,56px) 40px;display:grid;grid-template-rows:auto 1fr;gap:18px;justify-items:center}.stage>.row{width:100%}.stage>.deck{align-self:center}
+.deck{position:relative;width:100%;max-width:660px;margin:8px auto}
+.deck::before,.deck::after{content:"";position:absolute;inset:0;border-radius:26px;background:var(--turq);transform:rotate(2deg)}.deck::after{background:var(--pink);transform:rotate(-1.5deg);z-index:0}
+.card{position:relative;z-index:1;background:var(--bg);border-radius:26px;padding:clamp(20px,3.4vw,34px);box-shadow:0 0 0 2px var(--line);display:grid;gap:18px;animation:deal .45s cubic-bezier(.2,1.2,.4,1)}
+@keyframes deal{from{transform:translateY(40px) rotate(-3deg);opacity:0}}
+.quiet .card,.quiet .bars li::before,.quiet .orn .new{animation:none}
+.card.sw{touch-action:pan-y;user-select:none;cursor:grab}
+.q{font:700 clamp(22px,3vw,32px)/1.2 var(--head);overflow-wrap:anywhere}.q.s{font-size:clamp(19px,2.3vw,25px)}
+.kk{background:var(--soft);border-radius:16px;padding:16px 18px;font:500 clamp(18px,2.1vw,23px)/1.35 var(--head);overflow-wrap:anywhere}.panel .kk{background:var(--bg)}
+.opts{display:grid;gap:10px}.opts button{min-height:58px;border-radius:16px;background:var(--soft);font:500 19px var(--head);padding:12px 18px;text-align:left;transition:transform .15s,background .15s}
+.opts button:hover{background:var(--turq);color:var(--dk);transform:translateX(6px)}
+.opts button[aria-pressed=true]{background:var(--turq);color:var(--dk)}.panel .opts button:not([aria-pressed=true],:hover){background:var(--bg)}
+.vote{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.vote button{min-height:58px;border-radius:16px;font-weight:700;padding:8px 4px}
+.vote kbd{display:block;font:500 13px Onest,sans-serif;opacity:.8}@media(hover:none){.vote kbd{display:none}}
+@media(max-width:560px){.vote{grid-template-columns:repeat(3,auto);gap:7px}.vote button{font-size:15px}}
+.a{background:var(--turq);color:var(--dk)}.e{background:var(--pink);color:var(--dk)}.r{background:var(--red);color:#fff}
+.stamp{position:absolute;top:18px;font:700 20px var(--head);padding:8px 14px;border-radius:12px;opacity:0;pointer-events:none;z-index:2}.stamp.y{right:22px;transform:rotate(6deg)}.stamp.no{left:22px;transform:rotate(-6deg)}
+textarea,input:not([type=checkbox]),select{width:100%;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:12px 15px;font-size:17px;min-height:50px}
+textarea{min-height:104px;resize:vertical}textarea:focus,input:focus,select:focus{border-color:var(--turq);outline:none;box-shadow:0 0 0 3px #1cc3cc55}
+.keys{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}.keys button{min-height:44px;border-radius:10px;background:var(--soft);font-weight:700;font-size:18px;padding:0}.keys button:hover{background:var(--turq);color:var(--dk)}
+.panel .keys button:not(:hover){background:var(--bg)}
+.tip{background:light-dark(#ffe1e7,#5b1029);border-radius:14px;padding:8px 16px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:space-between}
+@media(max-width:900px){.play{grid-template-columns:minmax(0,1fr);min-height:0}.left{grid-template-columns:72px minmax(0,1fr);text-align:left;justify-items:start;align-items:center;padding:12px 16px;gap:16px}.left .n{font-size:20px}.left p{font-size:15px}}
+
+.lb{display:inline-block;vertical-align:middle;font:600 16px/1.3 Onest,sans-serif;background:var(--turq);color:var(--dk);border-radius:99px;padding:4px 13px;margin-left:4px}
+.ex summary{cursor:pointer;font-weight:600;min-height:44px;padding-block:10px;width:max-content}.ex p{font-style:italic}
+
+/* reliability, votes */
+.rel{font:700 52px/1 var(--head)}.scale{height:14px;border-radius:9px;background:var(--bg);overflow:hidden}.scale i{display:block;height:100%;background:var(--turq)}
+.split{display:flex;gap:4px}.split span{border-radius:10px;padding:10px 8px;font-weight:700;overflow:hidden;white-space:nowrap}
+.vl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:11px 0;border-top:1px solid var(--line)}.vl li p{grid-column:1/-1}
+
+/* carpet */
+.rug{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:12px;background:var(--red);border-radius:12px}
+.rug button{aspect-ratio:1;position:relative;display:grid;place-items:center;padding:0;border-radius:4px;transition:transform .2s,opacity .2s;overflow:hidden}
+.rug button:hover{transform:scale(1.05);z-index:1}.rug button::after{content:"";position:absolute;inset:5px;border:2px dashed currentColor;opacity:.35;border-radius:3px}
+.rug svg{width:72%}.rug [aria-pressed=true]{outline:4px solid var(--turq);z-index:2}
+.rug .pend{background:none!important;color:#fff!important}.rug .pend svg{opacity:.4}.rug .rejected{background:#8f0a2a!important;color:#8f0a2a!important}.rug .rejected::after{border-color:#fff}
+.rug .dim{opacity:.22}.rug .fix{position:absolute;inset:auto 0 0;background:var(--turq);color:var(--dk);font:700 13px Onest,sans-serif;padding:4px 2px;z-index:1}
+
+/* sign in */
+.auth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100vh}
+.auth .cloth{background:var(--red);display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));grid-auto-rows:118px;overflow:hidden;height:100vh;position:sticky;top:0}
+.cloth span{display:grid;place-items:center;position:relative}.cloth span::after{content:"";position:absolute;inset:5px;border:2px dashed currentColor;opacity:.32;border-radius:4px}.cloth svg{width:72%}
+.auth form{align-self:center;justify-self:center;width:min(430px,100%);padding:32px 20px;display:grid;gap:16px}
+label{font-weight:600;display:grid;gap:6px}label.ck{display:flex;gap:12px;font-weight:500;align-items:start}label.ck input{width:24px;height:24px;flex:none;accent-color:var(--red)}
+.err{color:light-dark(#b30f34,#ff8fa5);font-weight:600;font-size:15px}
+@media(max-width:800px){.auth{grid-template-columns:minmax(0,1fr);min-height:0}.auth .cloth{height:118px;position:static}}
+
+dialog{border:0;border-radius:24px;background:var(--bg);color:var(--ink);padding:24px;width:min(640px,calc(100vw - 32px))}dialog::backdrop{background:#2a0c1ecc}
+pre{overflow:auto;max-height:300px;background:var(--soft);border-radius:14px;padding:16px;font:14px/1.6 ui-monospace,Consolas,monospace;margin:0}
+#toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,200%);background:var(--dk);color:#fff;border-radius:16px;padding:8px 14px 8px 20px;display:flex;gap:12px;align-items:center;transition:transform .35s;z-index:40;box-shadow:0 0 0 2px #ffffff33;width:max-content;max-width:calc(100vw - 32px);visibility:hidden;min-height:58px}
+#toast.on{transform:translate(-50%,0);visibility:visible}
+.spark{position:fixed;width:12px;height:12px;z-index:50;pointer-events:none}
+@media(prefers-reduced-motion:reduce){html:not(.mo) *,html:not(.mo) *::before,html:not(.mo) *::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="hn" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M50 96V54C50 18 10 16 10 44 10 66 38 64 36 46 35 37 25 38 25 45"/><path d="M50 96V54C50 18 90 16 90 44 90 66 62 64 64 46 65 37 75 38 75 45"/></g>
+<g id="qt" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M50 50V30C50 9 26 8 27 23 28 34 42 32 39 23"/><path d="M50 50V30C50 9 74 8 73 23 72 34 58 32 61 23"/></g>
+<symbol id="m0" viewBox="0 0 100 100"><use href="#hn" stroke-width="10"/><path d="M50 4l9 11-9 11-9-11z" fill="currentColor"/></symbol>
+<symbol id="m1" viewBox="0 0 100 100"><g stroke-width="7"><use href="#qt"/><use href="#qt" transform="rotate(90 50 50)"/><use href="#qt" transform="rotate(180 50 50)"/><use href="#qt" transform="rotate(270 50 50)"/></g></symbol>
+<symbol id="m2" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="7"><circle cx="50" cy="50" r="42"/><path d="M36 11Q50 50 36 89M50 8V92M64 11Q50 50 64 89M11 36Q50 50 89 36M8 50H92M11 64Q50 50 89 64" stroke-width="5"/></g></symbol>
+<symbol id="m3" viewBox="0 0 100 100"><path d="M50 4L96 50 50 96 4 50zM50 22L22 50 50 78 78 50z" fill="currentColor" fill-rule="evenodd"/><path d="M50 36l14 14-14 14-14-14zM4 4h22L4 26zM96 4v22L74 4zM4 96V74l22 22zM96 96H74l22-22z" fill="currentColor"/></symbol>
+<symbol id="m4" viewBox="0 0 100 100"><g stroke-width="11"><use href="#hn" transform="matrix(.62 0 0 .62 19 -8)"/><use href="#hn" transform="matrix(.62 0 0 -.62 19 108)"/></g><path d="M12 38l12 12-12 12L0 50zM88 38l12 12-12 12-12-12z" fill="currentColor"/></symbol>
+</defs></svg>
+<div id="app"><div id="top"></div><aside id="side"></aside><main id="main" tabindex="-1"></main></div>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<div id="toast" role="status"><span id="tt"></span><button class="link" id="undo"></button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),root=document.documentElement;
+const mq=matchMedia('(prefers-reduced-motion: reduce)'),calm=()=>mq.matches&&!root.classList.contains('mo');
+let S,prev=null,last='',lastN=0,wsel=0,wdom='all',wq='',con=0,fmt='csv';
+const _=(r,k)=>S&&S.lang==='kk'?k:r;
+const C=[['#fff','#c3123a'],['#2a0c1e','#ff9db0'],['#1cc3cc','#2a0c1e'],['#ffb3c1','#8f0a2a'],['#8f0a2a','#fff'],['#fff','#2a0c1e'],['#2a0c1e','#1cc3cc']],col=i=>`background:${C[i][0]};color:${C[i][1]}`;
+const mo=(m,c='')=>`<svg class="${c}" viewBox="0 0 100 100" aria-hidden="true"><use href="#m${m}"/></svg>`;
+const ic=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const dom=k=>({it:_('ИТ','АТ'),medicine:'Медицина',engineering:'Инженерия',everyday:_('Быт','Тұрмыс')})[k],DK=['it','medicine','engineering','everyday'],DM={it:3,medicine:1,engineering:2,everyday:0},DC={it:2,medicine:3,engineering:1,everyday:4};
+const st=k=>({submitted:_('Отправлено','Жіберілді'),in_review:_('На проверке','Тексерілуде'),accepted:_('Принято','Қабылданды'),needs_edit:_('Нужна правка','Түзету керек'),rejected:_('Отклонено','Қабылданбады')})[k];
+const RS=['wrong_term','russian_connector','grammar','other'],rs=k=>({wrong_term:_('Неверный термин','Термин қате'),russian_connector:_('Русская связка','Орысша жалғаулық'),grammar:'Грамматика',other:_('Другое','Басқа')})[k];
+const dec=k=>({accept:_('Принять','Қабылдау'),edit:_('Правка','Түзету'),reject:_('Отклонить','Қабылдамау')})[k];
+const ty=k=>k==='term'?_('Выбор слова','Сөз таңдау'):_('Перевод','Аударма');
+
+// ru, definition, topic, recommended, variants, waiting, short meaning [ru, kk], example. One meaning is one entry.
+const W=[
+['лук','Овощ с резким вкусом, который добавляют в еду.','everyday','пияз',[['пияз',57]],0,['овощ','көкөніс'],'Нарежь лук для салата.'],
+['лук','Оружие, которое пускает стрелы.','everyday','садақ',[['садақ',34]],0,['оружие','қару'],'Охотник натянул лук.'],
+['мышь','Маленький грызун с длинным хвостом.','everyday','тышқан',[['тышқан',45]],0,['животное','жануар'],'Кошка поймала мышь.'],
+['мышь','Устройство, которым двигают курсор на экране.','it','тінтуір',[['тінтуір',48],['тышқан',29]],0,['устройство','құрылғы'],'Подключите мышь к компьютеру.'],
+['светофор','Устройство, которое световыми сигналами управляет движением.','everyday','бағдаршам',[['бағдаршам',72]]],
+['пользователь','Человек, который работает с программой или сайтом.','it','пайдаланушы',[['пайдаланушы',61],['қолданушы',35]]],
+['музей','Место, где хранят и показывают экспонаты.','everyday','музей',[['мұражай',64],['музей',41]]],
+['пароль','Секретный набор символов для входа.','it','құпиясөз',[['құпиясөз',58]]],
+['ссылка','Элемент страницы, который ведёт на другой адрес.','it','сілтеме',[['сілтеме',47]]],
+['кэш','Буфер быстрого доступа к данным.','it',null,[['кэш жады',22],['жад қоймасы',19]],'кэш'],
+['сеть','Соединённые между собой устройства.','it','желі',[['желі',44]],0,['устройства','құрылғылар'],'Компьютер подключён к сети.'],
+['пациент','Человек, который получает медицинскую помощь.','medicine','пациент',[['науқас',39],['пациент',31],['емделуші',27]]],
+['врач','Специалист, который лечит людей.','medicine','дәрігер',[['дәрігер',55]]],
+['ингибитор','Вещество, замедляющее химическую реакцию.','medicine','тежегіш',[['тежегіш',18]]],
+['двигатель','Машина, которая превращает энергию в движение.','engineering','қозғалтқыш',[['қозғалтқыш',42]]],
+['клапан','Устройство для регулирования потока.','engineering','қақпақша',[['клапан',26],['қақпақша',24]]],
+['давление','Сила, действующая на единицу площади.','engineering','қысым',[['қысым',33]]],
+['холодильник','Прибор для хранения продуктов в холоде.','everyday','тоңазытқыш',[['тоңазытқыш',49]]],
+['самолёт','Летательный аппарат с крыльями и двигателем.','everyday','ұшақ',[['ұшақ',51]]],
+['аэропорт','Место, где взлетают и садятся самолёты.','everyday','әуежай',[['әуежай',46]]]
+].map(([ru,def,dom,rec,v,pend,m,ex],i)=>({ru,def,dom,rec,v,pend,m,ex,i}));
+const all=()=>[...W,...S.add.map((a,j)=>({...a,m:[a.m,a.m],v:[],i:W.length+j}))];
+const word=(ru,m)=>W.find(w=>w.ru===ru&&(!m||w.m[0]===m)),recOf=w=>w.rec||S.rec[w.ru],kkOf=w=>recOf(w)||w.v[0]?.[0]||_('Перевода пока нет','Аудармасы әзірге жоқ');
+// the label appears only when a word has more than one meaning
+const sibs=w=>all().filter(x=>x.ru===w.ru),lab=w=>sibs(w).length>1?(w.m?_(...w.m):dom(w.dom)):'';
+const full=w=>esc(w.ru)+(lab(w)?' · '+esc(lab(w)):''),head=(w,c='')=>`<div class="q ${c}" tabindex="-1">${esc(w.ru)}${lab(w)?` <span class="lb">${esc(lab(w))}</span>`:''}</div>`;
+const exa=w=>w.ex?`<details class="ex"><summary>${_('Пример','Мысал')}</summary><p>${esc(w.ex)}</p></details>`:'';
+const other=w=>`<button type="button" class="link" data-a="mean" data-v="${w.i}">${_('Другое значение?','Басқа мағынасы бар ма?')}</button>`;
+const T=[
+{k:'term',d:'it',ru:'мышь',m:'устройство'},
+{k:'term',d:'it',ru:'пользователь'},
+{k:'tr',d:'everyday',ru:'Я опоздал, потому что автобус сломался.',o:['Мен кешігіп қалдым, себебі автобус бұзылып қалды.','Автобус бұзылып қалғандықтан, мен кешігіп қалдым.']},
+{k:'term',d:'everyday',ru:'музей'},
+{k:'tr',d:'medicine',ru:'Пациенту рекомендован повторный осмотр.',o:['Пациентке қайта тексерілу ұсынылды.','Науқасқа қайта қаралу ұсынылды.']},
+{k:'term',d:'engineering',ru:'клапан'},
+{k:'tr',d:'it',ru:'Система обновила настройки безопасности.',o:['Жүйе қауіпсіздік баптауларын жаңартты.','Жүйе қауіпсіздік параметрлерін жаңартты.']},
+{k:'term',d:'medicine',ru:'пациент'},
+{k:'tr',d:'engineering',ru:'Двигатель работает тихо.',o:['Қозғалтқыш тыныш жұмыс істейді.']},
+{k:'tr',d:'it',ru:'Сайт открылся, но поиск не работает.',o:['Сайт ашылды, бірақ іздеу жұмыс істемейді.']},
+{k:'term',d:'it',ru:'кэш'},
+{k:'tr',d:'everyday',ru:'Завтра будет холодно, поэтому оденься теплее.',o:['Ертең суық болады, сондықтан жылы киін.']},
+{k:'tr',d:'engineering',ru:'Перед запуском проверьте давление в системе.',o:['Іске қосар алдында жүйедегі қысымды тексеріңіз.']}];
+const R=[
+['everyday','term','лук','садақ',['оружие','қару'],'Оружие, которое пускает стрелы.','Охотник натянул лук.'],
+['everyday','tr','Купи хлеб и молоко.','Нан мен сүт сатып ал.'],['it','tr','Файл сохранён, но не отправлен.','Файл сақталды, но жіберілген жоқ.'],['medicine','tr','Врач назначил новое лекарство.','Дәрігер жаңа дәрі тағайындады.'],
+['it','term','загрузка','жүктеу',0,'Передача файла из интернета на устройство.'],['everyday','tr','Магазин откроется в девять.','Дүкен тоғызда ашылады.'],['engineering','tr','Клапан закрыт.','Қақпақша жабық.'],['everyday','tr','Самолёт приземлился вовремя.','Ұшақ уақытында қонды.']];
+const M=[
+{d:'it',k:'tr',ru:'Обновите страницу и попробуйте ещё раз.',kk:'Бетті жаңартып, қайтадан көріңіз.',v:[['accept',1.3],['edit',1.1,'grammar','Лучше «қайталап көріңіз».'],['accept',1],['reject',.9,'wrong_term','Неясно, о какой странице речь.'],['reject',1.05,'grammar']]},
+{d:'engineering',k:'term',ru:'аккумулятор',kk:'батарея',def:'Устройство, которое накапливает электричество.',v:[['accept',1.2],['accept',1],['reject',1.3,'wrong_term','«Батарея» — более широкое слово.'],['accept',1],['edit',.9,'other','Нужен вариант «аккумулятор».']]}];
+const L=[['но','бірақ','Мен келдім, ',' кеш қалдым.'],['потому что','себебі','Кешігіп қалдым, ',' жол жабық болды.'],['короче','қысқасы','',', бәрі дайын.'],['например','мысалы','',', осы кітапты оқы.'],['однако','алайда','Уақыт аз болды, ',' жоба аяқталды.'],['конечно','әрине','',', барамын.']];
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+
+const fresh=()=>({lang:'ru',role:'reviewer',name:'Айдана',n:3,q:T.map((x,i)=>i),f:'all',ft:'all',one:null,ph:null,rq:R.map((x,i)=>i),rph:null,md:M.map((x,i)=>i),ms:0,mt:'dis',md1:{},rec:{},add:[],mean:[{ru:'сеть',m:'для рыбы',def:'Снасть, которой ловят рыбу.',dom:'everyday'}],view:'rug',mf:'all',sel:3,mine:[
+['пароль','құпиясөз','accepted'],['ссылка','сілтеме','accepted'],['Где ключ?','Кілт қайда?','accepted'],
+['Магазин закрыт, но окно открыто.','Дүкен жабық, но терезе ашық.','needs_edit','russian_connector','Замените «но» казахским словом.'],
+['давление','қысым','accepted'],['Экран не включается.','Экран қосылмай тұр.','in_review'],['память','жад','accepted'],['Вода горячая.','Су ыстық.','accepted'],
+['поиск','табу','rejected','wrong_term','«Табу» означает «найти».'],['сеть','желі','accepted'],['врач','дәрігер','accepted'],['Книга на столе.','Кітап үстелдің үстінде.','in_review']
+].map(([ru,kk,s,why,note])=>({ru,kk,s,why,note,old:[]}))});
+const save=()=>{try{localStorage.tilqorApp2=JSON.stringify(S)}catch(e){}},snap=()=>{prev=JSON.stringify(S)};
+const isR=()=>S.role!=='participant',isM=()=>S.role==='moderator',roles=()=>({participant:_('Участник','Қатысушы'),reviewer:_('Проверяющий','Тексеруші'),moderator:'Модератор'});
+const recs=()=>W.filter(w=>!w.rec&&!S.rec[w.ru]),modN=()=>S.md.length+recs().length+S.mean.length,edits=()=>S.mine.filter(m=>m.s==='needs_edit').length;
+
+/* ornament, ten pieces a day */
+const P=[];for(const a of [0,180,90,270])for(const s of [1,-1])P.push(`<path pathLength="1" transform="rotate(${a} 100 100)${s<0?' translate(200 0) scale(-1 1)':''}" d="M100 94V60C100 22 56 20 57 46 58 66 84 63 79 47"/>`);
+P.push('<path class="t" pathLength="1" d="M34 22l12 12-12 12-12-12zM166 22l12 12-12 12-12-12zM166 154l12 12-12 12-12-12zM34 154l12 12-12 12-12-12z"/>','<rect class="t" pathLength="1" x="6" y="6" width="188" height="188" rx="14"/>');
+const orn=()=>`<svg class="orn" viewBox="0 0 200 200" role="img" aria-label="${_('Узор дня','Күн өрнегі')}: ${S.n} / 10"><g class="gh">${P.join('')}</g>${P.slice(0,S.n).join('')}${S.n>lastN&&S.n?P[S.n-1].replace(/<(path|rect)( class="t")?/,(m,a,b)=>`<${a} class="new${b?' t':''}"`):''}</svg>`;
+const of10=()=>_(`${S.n} из 10`,`10-нан ${S.n}`);
+
+/* shared pieces */
+const bars=(v,me)=>{const m=Math.max(...v.map(x=>x[1]));return `<ul class="bars">${v.map(([k,n,r])=>`<li style="--w:${n/m*100}%"${k===me?' class="my"':''}><span>${esc(k)}${r?` <small>${esc(r)}</small>`:''}</span><span>${n}</span></li>`).join('')}</ul>`};
+const chips=(a,o,cur,lab)=>`<div class="chips" role="group" aria-label="${lab}">${o.map(([k,v])=>`<button class="chip" data-a="${a}" data-v="${k}" aria-pressed="${k===cur}">${v}</button>`).join('')}</div>`;
+const doms=()=>[['all',_('Все темы','Барлық тақырып')],...DK.map(k=>[k,dom(k)])],topic=()=>_('Тема','Тақырып');
+const keys=t=>`<div class="keys" role="group" aria-label="${_('Казахские буквы','Қазақ әріптері')}">${[...'әғқңөұүһі'].map(c=>`<button type="button" data-a="key" data-v="${c}" data-t="${t}">${c}</button>`).join('')}</div>`;
+const why=(p,a,title)=>`<p><b>${title}</b></p>${chips(a+'R',RS.map(k=>[k,rs(k)]),p.r,_('Причина','Себебі'))}<input id="cm" data-a="${a}C" aria-label="${_('Комментарий','Түсініктеме')}" placeholder="${p.r==='other'?_('Напишите, что не так','Не дұрыс емес екенін жазыңыз'):_('Комментарий, если нужен','Қажет болса, түсініктеме')}" value="${esc(p.c||'')}">`;
+const okWhy=p=>p.r&&(p.r!=='other'||(p.c||'').trim());
+
+/* views */
+const V={};
+V.today=()=>{const l=10-S.n,[r,k,a,b]=L[con];
+ const td=[edits()&&['carpet',edits(),_('Ваш перевод просят поправить','Аудармаңызды түзету керек'),_('Нужна новая версия','Жаңа нұсқа қажет')],isR()&&S.rq.length&&['review',S.rq.length,_('Переводы ждут вашей проверки','Аудармалар тексеруіңізді күтуде'),_('Ответ занимает один клик','Жауап беруге бір басу жеткілікті')],isM()&&modN()&&['mod',modN(),_('Записи ждут решения модератора','Жазбалар модератор шешімін күтуде'),_('Голосов не хватило для итога','Дауыс нәтижеге жетпеді')]].filter(Boolean);
+ return `<div class="felt">
+ <section class="p day">${orn()}<div class="col" style="justify-items:start"><h1>${_('Привет','Сәлем')}, ${esc(S.name)}</h1><p style="font-size:18px">${l?_(`Узор дня собран на ${S.n} из 10. Каждый ответ добавляет ещё часть.`,`Күн өрнегі: 10-нан ${S.n}. Әр жауап бір бөлік қосады.`):_('Узор дня готов. Завтра начнётся новый.','Күн өрнегі дайын. Ертең жаңасы басталады.')}</p><button class="btn w" data-a="start">${l?(S.n?_('Продолжить','Жалғастыру'):_('Начать','Бастау')):_('Посмотреть итог','Нәтижені көру')}</button></div></section>
+ <section class="p wod">${mo(2,'bgm')}<h3>${_('Слово дня','Күн сөзі')}</h3><p class="big">бағдаршам</p><p>светофор</p><button class="btn d" data-a="word" data-v="светофор">${_('Открыть','Ашу')}</button></section>
+ <section class="p todo"><h2>${_('Ждёт вас','Сізді күтуде')}</h2>${td.map(x=>`<a href="#${x[0]}"><b>${x[1]}</b><span><strong>${x[2]}</strong><br><span class="mute">${x[3]}</span></span></a>`).join('')||`<p>${_('Всё разобрано. Можно ответить на новые задания.','Бәрі орындалды. Жаңа тапсырмаларға жауап беруге болады.')}</p><a class="btn" style="display:inline-block;justify-self:start;padding:11px 22px" href="#tasks">${_('К заданиям','Тапсырмаларға')}</a>`}</section>
+ <section class="p con"><h2>${_('Скажите по-казахски','Қазақша айтыңыз')}</h2>${chips('con',L.map((x,i)=>[i,x[0]]),con,_('Русская связка','Орысша жалғаулық')).replace(`data-v="${con}" aria-pressed="false"`,`data-v="${con}" aria-pressed="true"`)}<p class="say" aria-live="polite">${a}<s>${a?r:cap(r)}</s> <b>${a?k:cap(k)}</b>${b}</p></section>
+ <h2 class="full">${_('Начать с темы','Тақырыптан бастау')}</h2>
+ ${DK.map(d=>{const n=S.q.filter(i=>T[i].d===d).length;return `<button class="p th" data-a="theme" data-v="${d}" style="${col(DC[d])}">${mo(DM[d])}${dom(d)}<small>${n?_(`Заданий: ${n}`,`Тапсырма: ${n}`):_('Всё сделано','Бәрі орындалды')}</small></button>`}).join('')}
+ </div>`};
+
+V.tasks=()=>{const l=S.q.filter(i=>(S.f==='all'||T[i].d===S.f)&&(S.ft==='all'||T[i].k===S.ft));
+ return `<div class="hd"><h1>${_('Задания','Тапсырмалар')}</h1></div>
+ <div class="go">${orn()}<p><b>${of10()}</b><br>${S.n<10?_('Отвечайте подряд или выберите задание ниже','Қатарынан жауап беріңіз немесе төменнен таңдаңыз'):_('Узор дня готов','Күн өрнегі дайын')}</p><button class="btn w" data-a="start">${S.n<10?_('Отвечать подряд','Қатарынан жауап беру'):_('Посмотреть итог','Нәтижені көру')}</button></div>
+ <div class="col" style="margin-bottom:16px">${chips('f',doms(),S.f,topic())}${chips('ft',[['all',_('Любой тип','Кез келген түрі')],['term',ty('term')],['tr',ty('tr')]],S.ft,_('Тип задания','Тапсырма түрі'))}</div>
+ ${l.map(i=>`<button class="li t3" data-a="one" data-v="${i}"><span class="sw1" style="${col(DC[T[i].d])}">${mo(DM[T[i].d])}</span><span><b>${T[i].k==='term'?full(word(T[i].ru,T[i].m)):T[i].ru}</b><span class="mute">${dom(T[i].d)}</span></span><span class="pill">${ty(T[i].k)}</span></button>`).join('')||`<div class="panel" style="justify-items:start"><h2>${_('Здесь всё сделано','Мұнда бәрі орындалды')}</h2><p>${_('Выберите другую тему или тип задания.','Басқа тақырып не түр таңдаңыз.')}</p><button class="btn" data-a="clear">${_('Показать все','Барлығын көрсету')}</button></div>`}`};
+
+const cur=()=>S.one!=null&&S.q.includes(S.one)?S.one:S.q.find(i=>S.f==='all'||T[i].d===S.f);
+const order=t=>[...word(t.ru,t.m).v.map(x=>x[0])].sort((a,b)=>(a.length*7+a.charCodeAt(1))%5-(b.length*7+b.charCodeAt(1))%5);
+V.play=()=>{const p=S.ph,i=p?p.i:cur(),t=T[i],next=`<button class="btn" data-a="next">${_('Дальше','Келесі')}</button>`,skip=`<button type="button" class="link" data-a="skip">${_('Пропустить','Өткізіп жіберу')}</button>`;let h;
+ if(S.n>=10&&!p)h=`<div class="q" tabindex="-1">${_('Узор дня готов','Күн өрнегі дайын')}</div><p>${_('Сегодня вы ответили десять раз. Итог по каждому ответу появится после голосования.','Бүгін он рет жауап бердіңіз. Әр жауаптың нәтижесі дауыс берілгеннен кейін шығады.')}</p><div class="row"><a class="btn" href="#carpet">${_('Мой ковёр','Менің кілемім')}</a><a class="btn g" href="#today">${_('На главную','Басты бетке')}</a></div>`;
+ else if(i===undefined)h=`<div class="q" tabindex="-1">${_('В этой теме всё сделано','Бұл тақырыпта бәрі орындалды')}</div><button class="btn" data-a="f" data-v="all">${_('Взять другие темы','Басқа тақырыптарды алу')}</button>`;
+ else if(p&&t.k==='term'){const v=word(t.ru,t.m).v.map(x=>x[0]===p.v?[x[0],x[1]+1]:x);if(!v.some(x=>x[0]===p.v))v.push([p.v,1]);
+  h=`<p class="mute">${p.own?_('Ваш вариант отправлен на проверку. Пока выбирают:','Нұсқаңыз тексеруге жіберілді. Әзірге таңдалғандары:'):_('Ваш выбор сохранён. Вот что выбирают другие:','Таңдауыңыз сақталды. Басқалардың таңдауы:')}</p>${head(word(t.ru,t.m))}${bars(v,p.v)}${next}`}
+ else if(p)h=`<p class="mute">${_('Перевод отправлен на проверку','Аударма тексеруге жіберілді')}</p><div class="kk" tabindex="-1">${esc(p.v)}</div><p>${_('Так перевели другие:','Басқалар былай аударды:')}</p>${t.o.map(o=>`<div class="kk" style="font-size:17px">${o}</div>`).join('')}${next}`;
+ else if(t.k==='term')h=`<p class="mute">${_('Какое слово подходит лучше?','Қай сөз дәлірек келеді?')}</p><div>${head(word(t.ru,t.m))}<p style="margin-top:8px">${word(t.ru,t.m).def}</p>${exa(word(t.ru,t.m))}</div><div class="opts">${order(t).map(v=>`<button data-a="pick" data-v="${v}">${v}</button>`).join('')}</div><form class="row" data-a="own"><input id="own" aria-label="${_('Свой вариант','Өз нұсқаңыз')}" placeholder="${_('Или свой вариант','Немесе өз нұсқаңыз')}" maxlength="80" style="flex:1 1 200px;width:auto"><button class="btn g">${_('Предложить','Ұсыну')}</button></form><div class="row sb">${skip}${other(word(t.ru,t.m))}</div>`;
+ else h=`<p class="mute">${_('Переведите на казахский. Чужие ответы откроются после отправки.','Қазақшаға аударыңыз. Басқалардың жауабы жібергеннен кейін ашылады.')}</p><div class="q" tabindex="-1">${t.ru}</div><textarea id="tr" lang="kk" aria-label="${_('Ваш перевод','Аудармаңыз')}" maxlength="500" placeholder="${_('Ваш перевод','Аудармаңыз')}"></textarea>${keys('tr')}<div id="tips" class="col" aria-live="polite" style="gap:8px"></div><div class="row"><button class="btn" data-a="send" id="send" disabled>${_('Отправить','Жіберу')}</button>${skip}</div>`;
+ return `<div class="play"><div class="left">${orn()}<div><div class="n">${of10()}</div><p>${S.n<10?_('Каждый ответ добавляет часть узора','Әр жауап өрнекке бір бөлік қосады'):_('Завтра начнётся новый узор','Ертең жаңа өрнек басталады')}</p></div></div><div class="stage"><div class="row sb"><b>${t&&(p||S.n<10)?`${ty(t.k)}, ${dom(t.d)}`:''}</b><a class="btn g" href="#tasks">${_('Закрыть','Жабу')}</a></div><h1 class="vh">${_('Задание','Тапсырма')}</h1><div class="deck"><div class="card">${h}</div></div></div></div>`};
+
+V.review=()=>{const i=S.rq[0],p=S.rph;let h;
+ if(i===undefined)h=`<div class="q" tabindex="-1">${_('Очередь пуста','Кезек бос')}</div><p>${_('Вы проверили всё, что есть. Новые переводы появятся здесь.','Барын тексердіңіз. Жаңа аудармалар осында шығады.')}</p><div><a class="btn" href="#tasks">${_('К заданиям','Тапсырмаларға')}</a></div>`;
+ else{const [d,k,ru,kk,m,def,ex]=R[i];
+  h=`<span class="stamp y a">${dec('accept')}</span><span class="stamp no r">${dec('reject')}</span><p class="mute">${ty(k)}, ${dom(d)}. ${_('Автор скрыт','Автор жасырын')}</p><div><div class="q s" tabindex="-1">${ru}${m?` <span class="lb">${_(...m)}</span>`:''}</div>${def?`<p style="margin-top:6px">${def}</p>`:''}${ex?exa({ex}):''}</div><div class="kk" lang="kk">${kk}</div>`+
+  (p?why(p,'rv',p.d==='edit'?_('Что поправить?','Нені түзету керек?'):_('Почему отклоняете?','Неге қабылдамайсыз?'))+`<div class="row"><button class="btn" data-a="rvSend" id="ws" ${okWhy(p)?'':'disabled'}>${_('Отправить','Жіберу')}</button><button class="link" data-a="rvBack">${_('Назад','Артқа')}</button></div>`
+  :`<div class="vote"><button class="r" data-a="rv" data-v="reject">${dec('reject')}<kbd>1</kbd></button><button class="e" data-a="rv" data-v="edit">${dec('edit')}<kbd>2</kbd></button><button class="a" data-a="rv" data-v="accept">${dec('accept')}<kbd>3</kbd></button></div><div class="row sb"><button class="link" data-a="rv" data-v="dont_know">${_('Не знаю','Білмеймін')}</button><span class="mute" style="font-size:14px">${_('Смахните вправо — принять, влево — отклонить','Оңға сырғыту — қабылдау, солға — қабылдамау')}</span></div>`)}
+ return `<div class="hd"><h1>${_('Проверка','Тексеру')}</h1><p class="mute">${i===undefined?'':_(`В очереди: ${S.rq.length}`,`Кезекте: ${S.rq.length}`)}</p></div><div class="two rv"><div class="deck"><div class="card${i!==undefined&&!p?' sw':''}">${h}</div></div>
+ <aside class="panel"><h3>${_('Вес вашего голоса','Дауысыңыздың салмағы')}</h3><div class="rel">1,30</div><div><div class="scale"><i style="width:${(1.3-.5)/1.5*100}%"></i></div><div class="row sb mute" style="margin-top:6px"><span>0,50</span><span>2,00</span></div></div><p><b>${_('10 из 12','12-ден 10')}</b> ${_('ваших решений совпали с итогом.','шешіміңіз қорытындымен сәйкес келді.')}</p><p class="mute">${_('Совпадение добавляет 0,05, расхождение отнимает 0,10. «Не знаю» вес не меняет.','Сәйкестік 0,05 қосады, айырмашылық 0,10 азайтады. «Білмеймін» салмақты өзгертпейді.')}</p></aside></div>`};
+
+V.words=()=>`<div class="hd"><h1>${_('Словарь','Сөздік')}</h1><button class="link" data-a="data">${_('Датасет CSV и JSON','Деректер жинағы')}</button></div>
+ <div class="col" style="margin-bottom:20px"><input type="search" id="q" aria-label="${_('Поиск','Іздеу')}" placeholder="${_('Слово на русском или казахском','Орысша немесе қазақша сөз')}" autocomplete="off" value="${esc(wq)}" style="font:500 21px var(--head);padding:16px 20px">${chips('w',doms(),wdom,topic())}</div><div class="two" id="dic">${dic()}</div>`;
+function dic(){const q=wq.normalize('NFC').trim().toLowerCase(),r=all().filter(w=>(wdom==='all'||w.dom===wdom)&&(w.ru.toLowerCase().includes(q)||w.v.some(x=>x[0].includes(q))));
+ if(!r.length)return `<div class="panel" style="justify-items:start"><h2>${_('Такого слова пока нет','Мұндай сөз әзірге жоқ')}</h2><p>${_('Проверьте написание или помогите с другими словами.','Жазылуын тексеріңіз немесе басқа сөздерге көмектесіңіз.')}</p><a class="btn" href="#tasks">${_('К заданиям','Тапсырмаларға')}</a></div>`;
+ if(!r.some(w=>w.i===wsel))wsel=r[0].i;const w=all()[wsel],rec=recOf(w),pop=w.v[0]?.[0],sb=sibs(w);
+ return `<div>${r.map(w=>`<button class="li" data-a="wsel" data-v="${w.i}" ${w.i===wsel?'aria-current="true"':''}><span class="sw1" style="${col(DC[w.dom])}">${mo(DM[w.dom])}</span><span><b lang="kk">${kkOf(w)}</b><span class="mute">${full(w)}</span></span></button>`).join('')}</div>
+ <article class="panel stick first" id="det">${sb.length>1?`<div><p style="margin-bottom:8px">${_(`У слова «${esc(w.ru)}» несколько значений`,`«${esc(w.ru)}» сөзінің бірнеше мағынасы бар`)}</p>${chips('sib',sb.map(x=>[x.i,esc(lab(x))]),w.i,_('Значения','Мағыналары'))}</div>`:''}<div><p class="mute">${full(w)}, ${dom(w.dom)}</p><h2 lang="kk" style="font-size:clamp(30px,3.4vw,44px);overflow-wrap:anywhere">${kkOf(w)}</h2></div><div><p style="font-size:18px">${esc(w.def)}</p>${exa(w)}</div>${w.v.length?`<p>${rec?(rec===pop?_('Рекомендует модератор, и его же чаще выбирают.','Модератор ұсынады және жиі таңдалады.'):_(`Рекомендует модератор. Участники чаще выбирают «${pop}».`,`Модератор ұсынады. Қатысушылар «${pop}» сөзін жиі таңдайды.`)):_('Рекомендации пока нет. Показан самый популярный вариант.','Әзірге ұсыныс жоқ. Ең көп таңдалған нұсқа көрсетілген.')}</p><h3>${_('Что выбирают','Не таңдайды')}</h3>${bars(w.v.map(x=>[x[0],x[1],x[0]===rec?_('рекомендован','ұсынылған'):'']))}`:`<p>${_('Значение добавлено. Теперь участники смогут предложить перевод.','Мағына қосылды. Енді қатысушылар аударма ұсына алады.')}</p>`}<div>${other(w)}</div>${w.pend?`<p class="mute">${_('Ещё на проверке','Әлі тексерілуде')}: ${w.pend}</p>`:''}<p class="mute" style="font-size:14px">${_('Источник: участники Tilqor, CC BY-SA 4.0','Дереккөз: Tilqor қатысушылары, CC BY-SA 4.0')}</p></article>`}
+
+const wait=s=>s==='submitted'||s==='in_review';
+V.carpet=()=>{const h=`<div class="hd"><h1>${_('Мой ковёр','Менің кілемім')}</h1>${S.mine.length?chips('view',[['rug',_('Ковёр','Кілем')],['list',_('Список','Тізім')]],S.view,_('Вид','Көрініс')):''}</div>`;
+ if(!S.mine.length)return h+`<div class="go" style="padding:32px"><div style="width:120px">${mo(1)}</div><div class="col" style="flex:1 1 260px;justify-items:start"><h2>${_('Здесь появится ваш ковёр','Мұнда кілеміңіз пайда болады')}</h2><p>${_('Предложите первый перевод, и он станет первой плиткой.','Алғашқы аудармаңызды ұсыныңыз, ол алғашқы бөлік болады.')}</p><button class="btn w" data-a="start">${_('Первое задание','Алғашқы тапсырма')}</button></div></div>`;
+ const on=m=>S.mf==='all'||S.mf===m.s||S.mf==='wait'&&wait(m.s),m=S.mine[S.sel]||S.mine[0],F=[['all',_('Все','Барлығы')],['accepted',_('Приняты','Қабылданған')],['wait',_('Ждут','Күтуде')],['needs_edit',_('Правка','Түзету')],['rejected',_('Отклонены','Қабылданбаған')]];
+ return h+`<div class="two"><div class="col">${chips('mf',F,S.mf,_('Статус','Күйі'))}${S.view==='rug'?`<div class="rug">${S.mine.map((m,i)=>`<button data-a="sel" data-v="${i}" aria-pressed="${i===S.sel}" aria-label="${esc(m.kk)}, ${st(m.s)}" class="${wait(m.s)?'pend':m.s}${on(m)?'':' dim'}" style="${col((i*3)%7)}">${mo((i*2)%5)}${m.s==='needs_edit'?`<span class="fix">${_('Правка','Түзету')}</span>`:''}</button>`).join('')}</div><p class="mute">${_('Цветные плитки приняты, прозрачные ждут голосов.','Түрлі түсті бөліктер қабылданды, мөлдірлері дауыс күтуде.')}</p>`:`<div>${S.mine.map((m,i)=>on(m)?`<button class="li t3" data-a="sel" data-v="${i}" ${i===S.sel?'aria-current="true"':''}><span class="sw1" style="${col((i*3)%7)};box-shadow:inset 0 0 0 1px var(--line)">${mo((i*2)%5)}</span><span><b>${esc(m.kk)}</b><span class="mute">${esc(m.ru)}</span></span><span class="pill ${m.s}">${st(m.s)}</span></button>`:'').join('')}</div>`}</div>
+ <article class="panel stick" id="det"><div><span class="pill ${m.s}">${st(m.s)}</span></div><div><p>${esc(m.ru)}</p><h2 style="margin-top:6px;overflow-wrap:anywhere">${esc(m.kk)}</h2></div>${m.why?`<p><b>${rs(m.why)}.</b> ${m.note}</p>`:''}${m.s==='needs_edit'?`<label>${_('Исправленный вариант','Түзетілген нұсқа')}<textarea id="fx" maxlength="500">${esc(m.kk)}</textarea></label>${keys('fx')}<button class="btn" data-a="fix" style="justify-self:start">${_('Отправить новую версию','Жаңа нұсқаны жіберу')}</button>`:''}${wait(m.s)?`<p>${_('Итог появится после трёх–пяти голосов.','Қорытынды үш-бес дауыстан кейін шығады.')}</p>`:''}${m.old.length?`<p class="mute">${_('Прошлая версия','Алдыңғы нұсқа')}: ${esc(m.old.join('; '))}</p>`:''}</article></div>`};
+
+V.mod=()=>{const A=recs(),dis=S.mt==='dis',p=S.md1,tabs=chips('mt',[['dis',`${_('Споры','Даулар')} ${S.md.length}`],['rec',`${_('Рекомендации','Ұсыныстар')} ${A.length}`],['mean',`${_('Значения','Мағыналар')} ${S.mean.length}`]],S.mt,'Модерация');let b;
+ const none=(a,c)=>`<div class="panel"><h2>${a}</h2><p>${c}</p></div>`;
+ const reason=`<label>${_('Обоснование','Негіздеме')}<input id="mr" data-a="mr" value="${esc(p.c||'')}" placeholder="${_('Сохранится в истории решения','Шешім тарихында сақталады')}"></label><button class="btn" data-a="mdSend" id="ms" style="justify-self:start" ${p.d&&(p.c||'').trim()?'':'disabled'}>${_('Сохранить решение','Шешімді сақтау')}</button>`;
+ if(dis){const i=S.md.includes(S.ms)?S.ms:S.md[0],m=M[i];if(!m)b=none(_('Спорных записей нет','Даулы жазбалар жоқ'),_('Сюда попадают записи без итога после пяти голосов.','Мұнда бес дауыстан кейін қорытындысыз қалған жазбалар түседі.'));
+  else{const tot=m.v.reduce((a,x)=>a+x[1],0),sh=['accept','edit','reject'].map(k=>[k,Math.round(m.v.filter(x=>x[0]===k).reduce((a,x)=>a+x[1],0)/tot*100)]);
+  b=`<div class="two"><div class="col"><div>${S.md.map(j=>`<button class="li t3" data-a="ms" data-v="${j}" ${j===i?'aria-current="true"':''}><span class="sw1" style="${col(DC[M[j].d])}">${mo(DM[M[j].d])}</span><span><b>${M[j].kk}</b><span class="mute">${M[j].ru}</span></span><span class="pill">${_('5 голосов','5 дауыс')}</span></button>`).join('')}</div>
+  <h3 style="margin-top:10px">${_('Как голосовали','Қалай дауыс берді')}</h3><div class="split">${sh.map(([k,n])=>`<span class="${k[0]}" style="flex:${n} 1 0">${n}%</span>`).join('')}</div><p class="mute">${_('Для итога одному решению нужно 66% веса.','Қорытынды үшін бір шешімге салмақтың 66%-ы керек.')}</p>
+  <ul class="vl">${m.v.map((x,j)=>`<li><b>${_('Проверяющий','Тексеруші')} ${j+1}: ${dec(x[0])}</b><span class="mute">${_('вес','салмағы')} ${x[1].toFixed(2).replace('.',',')}</span>${x[2]?`<p class="mute">${rs(x[2])}${x[3]?'. '+x[3]:''}</p>`:''}</li>`).join('')}</ul></div>
+  <article class="panel stick first"><p class="mute">${ty(m.k)}, ${dom(m.d)}</p><div><div class="q s">${m.ru}</div>${m.def?`<p style="margin-top:6px">${m.def}</p>`:''}</div><div class="kk">${m.kk}</div><h3>${_('Ваше решение','Сіздің шешіміңіз')}</h3><div class="vote">${['reject','edit','accept'].map(k=>`<button class="${k[0]}" data-a="md" data-v="${k}" aria-pressed="${p.d===k}" style="${p.d&&p.d!==k?'opacity:.4':''}">${dec(k)}</button>`).join('')}</div>${reason}</article></div>`}}
+ else if(S.mt==='mean'){const n=S.mean[0];b=n?`<form class="panel" data-a="meanOk" style="max-width:660px" novalidate><p class="mute">${_('Участник предлагает новое значение','Қатысушы жаңа мағына ұсынады')}</p><div class="q">${esc(n.ru)}</div><p>${_('Уже есть','Қазір бар')}: ${all().filter(x=>x.ru===n.ru).map(x=>`${esc(x.m?_(...x.m):dom(x.dom))} (${esc(x.def.replace(/\.$/,''))})`).join('; ')}</p>
+ <label>${_('Коротко, 1–3 слова','Қысқаша, 1–3 сөз')}<input id="nl" maxlength="30" value="${esc(n.m)}"><span class="err" id="nlE"></span></label><label>${_('Объяснение в одном предложении','Бір сөйлеммен түсіндірме')}<input id="nd" maxlength="100" value="${esc(n.def)}"><span class="err" id="ndE"></span></label><label>${topic()}<select id="nt">${DK.map(k=>`<option value="${k}" ${k===n.dom?'selected':''}>${dom(k)}</option>`).join('')}</select></label><div class="row"><button class="btn">${_('Добавить значение','Мағынаны қосу')}</button><button type="button" class="btn g" style="background:var(--bg)" data-a="meanNo">${_('Отклонить','Қабылдамау')}</button></div></form>`:none(_('Новых значений нет','Жаңа мағыналар жоқ'),_('Сюда попадают значения, которые предложили участники.','Мұнда қатысушылар ұсынған мағыналар түседі.'))}
+ else{const w=A[0];b=w?`<div class="panel" style="max-width:660px"><p class="mute">${dom(w.dom)}. ${_('Принято несколько вариантов','Бірнеше нұсқа қабылданған')}</p><div class="q">${w.ru}</div><p>${w.def}</p><h3>${_('Какой рекомендовать в словаре?','Сөздікте қайсысын ұсыну керек?')}</h3><div class="opts">${w.v.map(x=>`<button data-a="md" data-v="${x[0]}" aria-pressed="${p.d===x[0]}">${x[0]} <span style="float:right;font:500 16px/1.7 Onest,sans-serif">${_('выбрали','таңдады')} ${x[1]}</span></button>`).join('')}</div>${reason}</div>`:none(_('Все рекомендации выбраны','Барлық ұсыныстар таңдалды'),_('Здесь появятся слова, у которых принято несколько вариантов.','Мұнда бірнеше нұсқасы қабылданған сөздер шығады.'))}
+ return `<div class="hd"><h1>Модерация</h1>${tabs}</div>${b}`};
+
+const cloth=()=>`<div class="cloth" aria-hidden="true">${Array.from({length:63},(x,i)=>`<span style="${col((i*5+(i/7|0)*2)%7)}">${mo((i*3+(i/5|0))%5)}</span>`).join('')}</div>`;
+const logo=`<svg aria-hidden="true"><use href="#m1"/></svg>Tilqor`;
+const fld=(n,l,t='text',ac='')=>`<label>${l}<input id="${n}" type="${t}" autocomplete="${ac||'off'}"><span class="err" id="${n}E"></span></label>`;
+const foot=()=>`<p class="mute" style="font-size:14px">${_('Прототип: данные никуда не отправляются. Не вводите настоящий пароль.','Прототип: деректер ешқайда жіберілмейді. Нақты құпиясөзді енгізбеңіз.')}</p>`;
+V.login=()=>`<div class="auth">${cloth()}<form data-a="login" novalidate><h1>${_('Вход в Tilqor','Tilqor-ға кіру')}</h1>${fld('u',_('Имя пользователя','Пайдаланушы аты'))}${fld('pw',_('Пароль','Құпиясөз'),'password')}<button class="btn">${_('Войти','Кіру')}</button><p>${_('Нет аккаунта?','Аккаунт жоқ па?')} <a href="#register">${_('Зарегистрироваться','Тіркелу')}</a></p>${foot()}</form></div>`;
+V.register=()=>`<div class="auth">${cloth()}<form data-a="register" novalidate><h1>${_('Регистрация','Тіркелу')}</h1>${fld('u',_('Имя пользователя','Пайдаланушы аты'))}${fld('em','Email','email')}${fld('dn',_('Как вас показывать другим','Басқаларға көрінетін атыңыз'))}${fld('pw',_('Пароль, от 8 символов','Құпиясөз, кемінде 8 таңба'),'password')}<label class="ck"><input type="checkbox" id="ok"><span>${_('Мои ответы можно публиковать по лицензии CC BY-SA 4.0','Жауаптарымды CC BY-SA 4.0 лицензиясымен жариялауға болады')}<span class="err" id="okE" style="display:block"></span></span></label><button class="btn">${_('Создать аккаунт','Аккаунт ашу')}</button><p>${_('Уже есть аккаунт?','Аккаунтыңыз бар ма?')} <a href="#login">${_('Войти','Кіру')}</a></p>${foot()}</form></div>`;
+
+/* shell */
+const NAV=()=>[['today',_('Сегодня','Бүгін'),'M12 3l2.6 5.6L20 11l-5.4 2.4L12 19l-2.6-5.6L4 11l5.4-2.4z',0],['tasks',_('Задания','Тапсырма'),'M7 7h13v13H7zM4 16V4h12',0],isR()&&['review',_('Проверка','Тексеру'),'M4 12.5l5 5L20 6.5',S.rq.length],['words',_('Словарь','Сөздік'),'M12 6C10 4 7 4 4 4.500v14c3-.5 6-.5 8 1.500 2-2 5-2 8-1.500v-14C17 4 14 4 12 6zM12 6v14',0],['carpet',_('Мой ковёр','Кілемім'),'M4 4h16v16H4zM12 4v16M4 12h16',edits()],isM()&&['mod','Модерация','M12 4v16M8 20h8M5 7h14M5 7l-2.500 6h5zM19 7l-2.500 6h5z',modN()]].filter(Boolean);
+const whoB=()=>`<button class="who" data-a="menu" aria-haspopup="dialog"><span class="ava">${esc(S.name[0].toUpperCase())}</span><span>`;
+function route(){let h=location.hash.slice(1);if(h==='login'||h==='register'){S.out=1;return h}if(S.out)return 'login';if(!V[h]||h==='review'&&!isR()||h==='mod'&&!isM())h='today';return h}
+function render(){const h=route(),ae=document.activeElement,inside=$('main').contains(ae)&&ae!==$('main'),key=ae&&(ae.id?'#'+CSS.escape(ae.id):ae.dataset&&ae.dataset.a?`[data-a="${ae.dataset.a}"]${ae.dataset.v!=null?`[data-v="${CSS.escape(ae.dataset.v)}"]`:''}`:'');
+ root.lang=S.lang;const full=h==='play'||h==='login'||h==='register';$('app').classList.toggle('focus',full);
+ const vk=h+(h==='play'?(S.ph?'p'+S.ph.i:'c'+cur()):h==='review'?S.rq[0]:h==='words'?wsel:'')+S.lang;
+ $('main').classList.toggle('quiet',vk===last&&S.n===lastN);
+ if(!full){$('side').innerHTML=`<a class="logo" href="#today">${logo}</a><nav aria-label="${_('Разделы','Бөлімдер')}">${NAV().map(([k,l,d,n])=>`<a href="#${k}" ${k===h?'aria-current="page"':''}>${ic(d)}<span>${l}</span>${n?`<b>${n}</b>`:''}</a>`).join('')}</nav><div class="me">${whoB()}<b>${esc(S.name)}</b><small>${roles()[S.role]}</small></span></button></div>`;
+  $('top').innerHTML=`<a class="logo" href="#today">${logo}</a>${whoB()}</span></button>`;$('top').querySelector('.who').setAttribute('aria-label',_('Профиль','Профиль'))}
+ $('main').innerHTML=V[h]();$('undo').textContent=_('Отменить','Болдырмау');
+ const moved=vk!==last;last=vk;lastN=S.n;
+ const c=$('main').querySelector('.card.sw');if(c)swipe(c);
+ if(inside){const f=key&&$('main').querySelector(key),q=$('main').querySelector('[tabindex="-1"]');if(f&&!(moved&&q))f.focus({preventScroll:true});else q?.focus({preventScroll:true})}}
+const go=h=>{if(location.hash==='#'+h)render();else location.hash=h};
+addEventListener('hashchange',()=>{$('toast').classList.remove('on');render();scrollTo(0,0)});
+
+function toast(m,u){$('tt').textContent=m;$('undo').hidden=!u;$('toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('on'),5000)}
+$('undo').onclick=()=>{if(!prev)return;S=JSON.parse(prev);prev=null;save();$('toast').classList.remove('on');render()};
+function spark(x,y){if(calm()||!Element.prototype.animate)return;for(let i=0;i<12;i++){const s=document.createElement('div'),a=i/12*6.283,r=70+Math.random()*60;s.className='spark';s.style.cssText=`left:${x}px;top:${y}px;background:${['#c3123a','#1cc3cc','#ffb3c1'][i%3]}`;document.body.append(s);s.animate([{transform:'rotate(45deg)'},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px) rotate(225deg) scale(0)`}],{duration:700,easing:'cubic-bezier(.1,.8,.3,1)'}).onfinish=()=>s.remove()}}
+function swipe(c){let x0=null,dx=0;const y=c.querySelector('.y'),n=c.querySelector('.no');
+ c.onpointerdown=e=>{if(e.target.closest('button'))return;x0=e.clientX;dx=0;c.setPointerCapture(e.pointerId);c.style.animation='none';c.style.transition='none'};
+ c.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;c.style.transform=`translateX(${dx}px) rotate(${dx/28}deg)`;y.style.opacity=Math.min(1,Math.max(0,dx/110));n.style.opacity=Math.min(1,Math.max(0,-dx/110))};
+ const end=e=>{if(x0===null)return;x0=null;c.style.transition='transform .25s';y.style.opacity=n.style.opacity=0;c.style.transform='';if(e.type==='pointerup'&&Math.abs(dx)>110)vote(dx>0?'accept':'reject',e.clientX,e.clientY)};c.onpointerup=end;c.onpointercancel=end}
+
+function answer(ph,msg,x,y){snap();if(ph.add)S.mine.push({ru:T[ph.i].k==='term'?word(T[ph.i].ru,T[ph.i].m).ru+(lab(word(T[ph.i].ru,T[ph.i].m))?' · '+lab(word(T[ph.i].ru,T[ph.i].m)):''):T[ph.i].ru,kk:ph.v,s:'submitted',old:[]});S.q=S.q.filter(i=>i!==ph.i);S.n=Math.min(10,S.n+1);S.one=null;S.ph=ph;save();render();spark(x,y);toast(msg,true)}
+function vote(d,x,y){if(d==='accept'||d==='dont_know'){snap();S.rq.shift();save();render();spark(x,y);toast(d==='accept'?_('Принято','Қабылданды'):_('Ответ «Не знаю» сохранён','«Білмеймін» жауабы сақталды'),true)}else{S.rph={d};save();render()}}
+const RX=w=>new RegExp('(^|[^а-яёәғқңөұүһі])'+w+'(?![а-яёәғқңөұүһі])','gi');
+function check(){const v=$('tr').value,tips=[];L.forEach((l,j)=>{if(RX(l[0]).test(v))tips.push(`<div class="tip"><span>${_(`«${l[0]}» — русская связка`,`«${l[0]}» — орысша жалғаулық`)}</span><button class="link" data-a="swap" data-v="${j}">${_(`Заменить на «${l[1]}»`,`«${l[1]}» деп ауыстыру`)}</button></div>`)});
+ if(v.trim().length>8&&!/[әғқңөұүһі]/i.test(v))tips.push(`<div class="tip" style="padding-block:12px">${_('Нет казахских букв. Проверьте перевод.','Қазақ әріптері жоқ. Аударманы тексеріңіз.')}</div>`);$('tips').innerHTML=tips.join('');$('send').disabled=!v.trim()}
+const clean=i=>$(i).value.normalize('NFC').trim();
+const mean=w=>lab(w)&&w.m?w.m[0]:'';
+const data=f=>f==='csv'?'text_ru,meaning,text_kk,domain\n'+all().flatMap(w=>w.v.map(v=>[w.ru,mean(w),v[0],w.dom].map(x=>/[",]/.test(x)?`"${x.replace(/"/g,'""')}"`:x).join(','))).join('\n'):JSON.stringify(all().flatMap(w=>w.v.map(v=>({text_ru:w.ru,meaning:mean(w),text_kk:v[0],domain:w.dom}))),null,1);
+function dlgData(){$('dlg').innerHTML=`<div class="col"><div class="row sb"><h2 id="dt">Датасет</h2>${chips('fmt',[['csv','CSV'],['json','JSON']],fmt,'Формат')}</div><p>${_('Только принятые пары, лицензия CC BY-SA 4.0.','Тек қабылданған жұптар, CC BY-SA 4.0 лицензиясы.')}</p><pre>${esc(data(fmt))}</pre><div class="row"><button class="btn" data-a="copy" id="cp">${_('Скопировать','Көшіру')}</button><button class="btn g" data-a="close">${_('Закрыть','Жабу')}</button></div></div>`;if(!$('dlg').open)$('dlg').showModal()}
+function dlgMe(){$('dlg').innerHTML=`<div class="col" style="gap:20px"><div class="row sb"><h2 id="dt">${esc(S.name)}</h2><button class="btn g" data-a="close">${_('Закрыть','Жабу')}</button></div><div class="col"><b>${_('Язык интерфейса','Интерфейс тілі')}</b>${chips('lang',[['kk','Қазақша'],['ru','Русский']],S.lang,_('Язык','Тіл'))}</div>${isM()?`<a class="link" href="#mod" data-a="close">Модерация (${modN()})</a>`:''}${mq.matches?`<div><button class="btn g" data-a="motion">${root.classList.contains('mo')?_('Выключить анимацию','Анимацияны өшіру'):_('Включить анимацию','Анимацияны қосу')}</button></div>`:''}<div class="col"><b>${_('Только в прототипе: посмотреть как','Тек прототипте: рөлін таңдау')}</b>${chips('role',Object.entries(roles()),S.role,_('Роль','Рөл'))}</div><div class="row sb"><button class="btn" data-a="out">${_('Выйти','Шығу')}</button><button class="link" data-a="reset">${_('Сбросить прототип','Прототипті қайта бастау')}</button></div></div>`;if(!$('dlg').open)$('dlg').showModal()}
+
+function dlgMean(i){const w=all()[i];$('dlg').innerHTML=`<form class="col" data-a="meanSend" data-w="${i}" novalidate><h2 id="dt">${_(`Другое значение слова «${esc(w.ru)}»`,`«${esc(w.ru)}» сөзінің басқа мағынасы`)}</h2><p>${_('Уже есть','Қазір бар')}: ${sibs(w).map(x=>esc(x.def)).join(' ')}</p><label>${_('Коротко, 1–3 слова','Қысқаша, 1–3 сөз')}<input id="nl" maxlength="30" autocomplete="off"><span class="err" id="nlE"></span></label><label>${_('Объяснение в одном предложении','Бір сөйлеммен түсіндірме')}<input id="nd" maxlength="100" autocomplete="off"><span class="err" id="ndE"></span></label><div class="row"><button class="btn">${_('Отправить модератору','Модераторға жіберу')}</button><button type="button" class="btn g" data-a="close">${_('Закрыть','Жабу')}</button></div></form>`;$('dlg').showModal();$('nl').focus()}
+const A={
+ mean:v=>dlgMean(+v),meanNo:()=>{snap();S.mean.shift();save();render();toast(_('Отклонено','Қабылданбады'),true)},
+ sib:v=>{wsel=+v;const w=all()[wsel],q=wq.trim().toLowerCase();if(wdom!=='all'&&wdom!==w.dom)wdom='all';if(!w.ru.includes(q)&&!w.v.some(x=>x[0].includes(q)))wq='';render()},
+ menu:dlgMe,data:dlgData,close:()=>$('dlg').close(),
+ lang:v=>{S.lang=v;save();render();dlgMe();$('dlg').querySelector(`[data-v="${v}"]`).focus()},
+ role:v=>{S.role=v;save();render();dlgMe();$('dlg').querySelector(`[data-v="${v}"]`).focus()},
+ motion:()=>{root.classList.toggle('mo');dlgMe()},
+ out:()=>{$('dlg').close();S.out=1;save();go('login')},reset:()=>{const l=S.lang;S=fresh();S.lang=l;prev=null;save();$('dlg').close();go('today')},
+ fmt:v=>{fmt=v;dlgData();$('dlg').querySelector(`[data-v="${v}"]`).focus()},
+ copy:()=>navigator.clipboard.writeText(data(fmt)).then(()=>$('cp').textContent=_('Скопировано','Көшірілді'),()=>$('cp').textContent=_('Выделите текст вручную','Мәтінді қолмен белгілеңіз')),
+ start:()=>{S.one=null;S.ph=null;if(route()==='today')S.f='all';save();go('play')},theme:v=>{S.f=v;S.ft='all';S.one=null;S.ph=null;save();go(S.q.some(i=>T[i].d===v)&&S.n<10?'play':'tasks')},one:v=>{S.one=+v;S.ph=null;save();go('play')},
+ word:v=>{wsel=word(v).i;wdom='all';wq='';go('words')},con:v=>{con=+v;render()},
+ f:v=>{S.f=v;save();render()},ft:v=>{S.ft=v;save();render()},clear:()=>{S.f=S.ft='all';save();render()},
+ pick:(v,e)=>answer({i:cur(),v},_('Выбор сохранён','Таңдау сақталды'),e.x,e.y),
+ key:(v,e)=>{const t=$(e.b.dataset.t);t.setRangeText(v,t.selectionStart,t.selectionEnd,'end');t.focus();if(t.id==='tr')check()},
+ swap:v=>{const l=L[+v],t=$('tr');t.value=t.value.replace(RX(l[0]),(m,a)=>a+(m.slice(a.length)[0]===l[0][0]?l[1]:cap(l[1])));t.focus();check()},
+ send:(v,e)=>answer({i:cur(),v:clean('tr'),add:1},_('Перевод отправлен','Аударма жіберілді'),e.x,e.y),
+ skip:()=>{const i=cur();S.q=[...S.q.filter(j=>j!==i),i];S.one=null;save();render()},next:()=>{S.ph=null;save();render()},
+ rv:(v,e)=>vote(v,e.x,e.y),rvR:v=>{S.rph.r=v;save();render()},rvBack:()=>{S.rph=null;save();render()},
+ rvSend:(v,e)=>{const d=S.rph.d;snap();S.rq.shift();S.rph=null;save();render();spark(e.x,e.y);toast(d==='edit'?_('Отправлено на правку','Түзетуге жіберілді'):_('Отклонено','Қабылданбады'),true)},
+ w:v=>{wdom=v;render()},wsel:v=>{wsel=+v;render();see()},
+ view:v=>{S.view=v;save();render()},mf:v=>{S.mf=v;save();render()},sel:v=>{S.sel=+v;save();render();see()},
+ fix:()=>{const v=clean('fx'),m=S.mine[S.sel];if(!v||v===m.kk)return toast(_('Сначала измените текст','Алдымен мәтінді өзгертіңіз'));snap();m.old.push(m.kk);m.kk=v;m.s='submitted';m.why=m.note=undefined;save();render();toast(_('Новая версия отправлена','Жаңа нұсқа жіберілді'),true)},
+ mt:v=>{S.mt=v;S.md1={};save();render()},ms:v=>{S.ms=+v;S.md1={};save();render()},md:v=>{S.md1.d=v;save();render()},
+ mdSend:()=>{snap();if(S.mt==='dis'){const i=S.md.includes(S.ms)?S.ms:S.md[0];S.md=S.md.filter(j=>j!==i)}else S.rec[recs()[0].ru]=S.md1.d;S.md1={};save();render();toast(_('Решение сохранено','Шешім сақталды'),true)}};
+const see=()=>{if(innerWidth<=1000)$('det')?.scrollIntoView({behavior:calm()?'auto':'smooth',block:'center'})};
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-a],a[data-a]');if(!b)return;const r=b.getBoundingClientRect();A[b.dataset.a]?.(b.dataset.v,{b,x:e.clientX||r.x+r.width/2,y:e.clientY||r.y})});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='tr')check();
+ if(t.id==='cm'){S.rph.c=t.value;$('ws').disabled=!okWhy(S.rph)}if(t.id==='mr'){S.md1.c=t.value;$('ms').disabled=!(S.md1.d&&t.value.trim())}
+ if(t.id==='q'){wq=t.value;$('main').classList.add('quiet');$('dic').innerHTML=dic()}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.a;
+ if(f==='own'){const v=clean('own'),i=cur();if(!v)return $('own').focus();if(order(T[i]).includes(v))return toast(_('Такой вариант уже есть в списке','Мұндай нұсқа тізімде бар'));return answer({i,v,own:1,add:1},_('Вариант отправлен','Нұсқа жіберілді'),innerWidth/2,innerHeight/2)}
+ const need=_('Заполните поле','Өрісті толтырыңыз');let bad=null;const ck=(n,m)=>{$(n+'E').textContent=m||'';$(n).setAttribute('aria-invalid',!!m);if(m&&!bad)bad=$(n)};
+ if(f==='meanSend'||f==='meanOk'){const n=S.mean[0],w=f==='meanSend'?all()[+e.target.dataset.w]:null,ru=w?w.ru:n.ru,m=clean('nl'),d=clean('nd'),same=all().some(x=>x.ru===ru&&x.m&&x.m.includes(m.toLowerCase()));ck('nl',!m?need:same?_('Такое значение уже есть','Мұндай мағына бар'):m.split(/\s+/).length>3?_('Не больше трёх слов','Үш сөзден аспасын'):'');ck('nd',d?'':need);if(bad)return bad.focus();snap();if(w){S.mean.push({ru,m:m.toLowerCase(),def:d,dom:w.dom});$('dlg').close()}else{const k=$('nt').value;S.mean.shift();S.add.push({ru,m:m.toLowerCase(),def:d,dom:k})}save();render();return toast(w?_('Значение отправлено модератору','Мағына модераторға жіберілді'):_('Значение добавлено в словарь','Мағына сөздікке қосылды'),true)}
+ ck('u',clean('u')?'':need);if(f==='register'){ck('em',/^\S+@\S+\.\S+$/.test($('em').value)?'':_('Введите email полностью','Email-ді толық енгізіңіз'));ck('pw',$('pw').value.length>7?'':_('Нужно не меньше 8 символов','Кемінде 8 таңба керек'));ck('ok',$('ok').checked?'':_('Без согласия нельзя сохранять ответы','Келісімсіз жауаптарды сақтау мүмкін емес'))}else ck('pw',$('pw').value?'':need);
+ if(bad)return bad.focus();if(f==='register'){const l=S.lang,n=clean('dn')||clean('u');S=fresh();Object.assign(S,{lang:l,name:n,role:'participant',n:0,mine:[]})}S.out=0;save();go('today')});
+addEventListener('keydown',e=>{if(route()!=='review'||S.rph||!S.rq.length||$('dlg').open||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(e.target.tagName))return;const d={1:'reject',2:'edit',3:'accept'}[e.key];if(d){e.preventDefault();vote(d,innerWidth/2,innerHeight/2)}});
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+const boot=d=>{S=d&&d.mean?d:null;if(!S)try{S=JSON.parse(localStorage.tilqorApp2)}catch(e){}if(!S||!S.mine||!S.mean)S=fresh();lastN=S.n;render()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>

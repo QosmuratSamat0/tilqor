@@ -8,19 +8,32 @@
     "languageLabel": "Язык интерфейса",
     "langRu": "Рус",
     "langKk": "Қаз",
-    "footerLicence": "Материалы сообщества доступны на условиях CC BY-SA 4.0."
+    "footerLicence": "Материалы сообщества доступны на условиях CC BY-SA 4.0.",
+    "langRuFull": "Русский",
+    "langKkFull": "Қазақша"
   },
   "nav": {
     "home": "Главная",
-    "practice": "Тест дня",
+    "today": "Сегодня",
     "tasks": "Задания",
     "review": "Проверка",
-    "my": "Мой вклад",
+    "my": "Мой ковёр",
     "dictionary": "Словарь",
     "login": "Войти",
     "register": "Регистрация",
     "logout": "Выйти",
-    "signedInAs": "Вы вошли как {{name}}"
+    "label": "Разделы",
+    "counter": "ожидает: {{value}}"
+  },
+  "roles": {
+    "participant": "Участник",
+    "reviewer": "Проверяющий",
+    "moderator": "Модератор",
+    "admin": "Администратор"
+  },
+  "profile": {
+    "open": "Профиль: {{name}}",
+    "close": "Закрыть"
   },
   "domains": {
     "all": "Все разделы",
@@ -28,6 +41,14 @@
     "medicine": "Медицина",
     "engineering": "Инженерия",
     "everyday": "Повседневная лексика"
+  },
+  "topics": {
+    "label": "Тема",
+    "all": "Все темы",
+    "it": "ИТ",
+    "medicine": "Медицина",
+    "engineering": "Инженерия",
+    "everyday": "Быт"
   },
   "taskTypes": {
     "all": "Все типы заданий",
@@ -98,11 +119,8 @@
     "browseTasksCta": "Перейти к заданиям",
     "openDictionaryCta": "Открыть словарь",
     "dailyGoalTitle": "Тест дня",
-    "dailyGoalProgress": "Пройден: {{score}} из {{total}}",
-    "dailyGoalPending": "10 вопросов по казахским терминам. Сегодня вы его ещё не проходили.",
     "dailyGoalAnonHint": "Войдите в аккаунт, чтобы пройти сегодняшний тест.",
     "dailyGoalAction": "Пройти тест",
-    "dailyGoalReview": "Посмотреть разбор",
     "domainsTitle": "Выберите тематический раздел",
     "domainCardAction": "Открыть задания раздела",
     "wordOfTheDayTitle": "Слово дня",
@@ -115,6 +133,39 @@
     "connectorHintsTitle": "Полезные связки и конструкции",
     "connectorHintsEmpty": "Список связок пока пуст.",
     "connectorExampleLabel": "Пример:"
+  },
+  "today": {
+    "greeting": "Привет, {{name}}",
+    "ornamentProgress": "Узор дня собран на {{done}} из {{total}}. Каждый ваш перевод или вариант термина добавляет часть.",
+    "ornamentDone": "Узор дня готов. Завтра начнётся новый.",
+    "ornamentError": "Не удалось загрузить узор дня.",
+    "start": "Начать",
+    "continue": "Продолжить",
+    "showResult": "Посмотреть итог",
+    "openWord": "Открыть",
+    "wordError": "Не удалось загрузить слово дня.",
+    "waitingTitle": "Ждёт вас",
+    "editTitle": "Ваш перевод просят поправить",
+    "editNote": "Нужна новая версия",
+    "reviewTitle": "Переводы ждут вашей проверки",
+    "reviewNote": "Помогите выбрать лучшие варианты",
+    "testNote": "Вопросы по казахским терминам, одна попытка",
+    "testDone": "Тест дня пройден: {{score}} из {{total}}",
+    "testReview": "Посмотреть разбор",
+    "waitingError": "Часть списка не загрузилась.",
+    "nothingWaits": "Всё разобрано. Можно ответить на новые задания.",
+    "toTasks": "К заданиям",
+    "connectorsTitle": "Скажите по-казахски",
+    "connectorsLabel": "Русская связка",
+    "connectorsError": "Не удалось загрузить связки.",
+    "topicsTitle": "Начать с темы",
+    "topicTasks": "Заданий: {{value}}",
+    "topicEmpty": "Заданий пока нет",
+    "topicNoCount": "Открыть задания",
+    "topicsError": "Не удалось узнать число заданий."
+  },
+  "ornament": {
+    "label": "Узор дня: {{done}} из {{total}}"
   },
   "practice": {
     "title": "Тест дня",
@@ -144,14 +195,21 @@
     "check": "Проверить"
   },
   "tasks": {
-    "title": "Задания для вклада",
-    "subtitle": "Выберите раздел и тип задания, чтобы предложить перевод или вариант термина.",
+    "title": "Задания",
     "filterDomainLabel": "Раздел",
     "filterTypeLabel": "Тип задания",
     "emptyTitle": "Задания не найдены",
-    "emptyDescription": "По выбранным фильтрам пока нет активных заданий. Попробуйте сменить раздел или тип.",
-    "openTaskButton": "Открыть задание",
-    "backToList": "Ко всем заданиям"
+    "emptyDescription": "Выберите другую тему или тип задания.",
+    "backToList": "Ко всем заданиям",
+    "showAll": "Показать все",
+    "dayCount": "{{done}} из {{total}}",
+    "dayHint": "Выберите задание ниже. Перевод или свой вариант термина добавляет часть узора.",
+    "dayDone": "Узор дня готов",
+    "type": {
+      "all": "Любой тип",
+      "term": "Выбор слова",
+      "translation": "Перевод"
+    }
   },
   "contribute": {
     "translationBadge": "Перевод предложения вслепую",

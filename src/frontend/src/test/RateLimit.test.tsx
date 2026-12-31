@@ -76,8 +76,8 @@ describe("request limit messages (TIL-42)", () => {
     const user = userEvent.setup();
     vi.spyOn(api.contributions, "me").mockResolvedValue([
       {
-        id: 1, task_id: 101, task_type: "translation", domain: "it", text_ru: "Сервер",
-        meaning: "", created_at: "2026-04-01T09:00:00Z",
+        id: 1, task_id: 101, task_type: "translation", domain: "it", text_ru: "Сервер", meaning: "",
+        created_at: "2026-04-01T09:00:00Z",
         versions: [{ id: 11, number: 1, text_kk: "Сервер", status: "needs_edit",
           decision_reasons: [], created_at: "2026-04-01T09:00:00Z" }],
       },

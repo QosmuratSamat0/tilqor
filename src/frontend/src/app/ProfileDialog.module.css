@@ -1,0 +1,44 @@
+.dialog {
+  width: min(30rem, calc(100vw - 2rem));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+.dialog::backdrop {
+  background-color: rgba(42, 12, 30, 0.8);
+}
+
+.content {
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-6);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.header > button {
+  flex: none;
+}
+
+.name {
+  margin: 0;
+  font-size: var(--text-2xl);
+}
+
+.role {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+}
+
+.language {
+  display: grid;
+  gap: var(--space-3);
+}

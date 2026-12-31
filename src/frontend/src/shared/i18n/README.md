@@ -4,7 +4,7 @@ All user-facing UI strings live in `src/shared/i18n/ru.json` and `src/shared/i18
 
 ## Key Naming Rules
 
-- Keys are nested by feature or shared domain (`app`, `nav`, `domains`, `taskTypes`, `status`, `pagination`, `auth`, `home`, `tasks`, `contribute`, `review`, `my`, `dictionary`).
+- Keys are nested by feature or shared domain (`app`, `nav`, `domains`, `taskTypes`, `status`, `pagination`, `auth`, `home`, `today`, `ornament`, `topics`, `roles`, `profile`, `tasks`, `contribute`, `review`, `my`, `dictionary`).
 - Leaf key names use `camelCase` (`submitTranslation`, `acceptTermsLabel`, `emptyTitle`).
 - Avoid hardcoding Russian or Kazakh strings inside `.tsx` components; always look up keys via `useTranslation()`.
 - API codes are the exception to camelCase: keep the backend code verbatim in

@@ -86,11 +86,11 @@
 }
 
 .option:hover {
-  border-color: var(--color-primary);
+  border-color: var(--color-link);
 }
 
 .optionChosen {
-  border-color: var(--color-primary);
+  border-color: var(--color-link);
   background-color: var(--color-primary-subtle);
 }
 
