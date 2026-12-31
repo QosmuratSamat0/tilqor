@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { api } from "../../shared/api/client";
 import { queryKeys } from "../../shared/api/queryKeys";
-import { Button, ErrorMessage, StatusBadge } from "../../shared/ui";
+import { Button, ErrorMessage, StatusBadge, TermLabel } from "../../shared/ui";
 import styles from "./DictionaryPages.module.css";
 
 export function DictionaryDetailPage() {
@@ -60,7 +60,9 @@ export function DictionaryDetailPage() {
           ) : null}
         </div>
 
-        <h1 className={styles.termRu}>{term.text_ru}</h1>
+        <h1 className={styles.termRu}>
+          <TermLabel text={term.text_ru} meaning={term.meaning} />
+        </h1>
         {term.definition ? (
           <p className={styles.definition}>{term.definition}</p>
         ) : null}

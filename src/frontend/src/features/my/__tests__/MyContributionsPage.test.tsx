@@ -9,6 +9,37 @@ describe("MyContributionsPage", () => {
     vi.restoreAllMocks();
   });
 
+  it("shows the meaning label next to the word", async () => {
+    vi.spyOn(api.contributions, "me").mockResolvedValueOnce([
+      {
+        id: 4,
+        task_id: 104,
+        task_type: "term",
+        domain: "everyday",
+        text_ru: "лук",
+        meaning: "оружие",
+        created_at: "2026-04-01T09:00:00Z",
+        versions: [],
+      },
+    ]);
+
+    renderWithProviders(<MyContributionsPage />, {
+      route: "/my",
+      path: "/my",
+      user: {
+        id: 1,
+        username: "arman",
+        email: "arman@example.com",
+        display_name: "Arman",
+        role: "participant",
+        accepted_terms: true,
+        accepted_terms_version: "1.0",
+      },
+    });
+
+    expect(await screen.findByText("лук")).toHaveTextContent("лук · оружие");
+  });
+
   it("renders the new version form ONLY when the latest version status is needs_edit", async () => {
     vi.spyOn(api.contributions, "me").mockResolvedValueOnce([
       {
@@ -17,6 +48,7 @@ describe("MyContributionsPage", () => {
         task_type: "translation",
         domain: "it",
         text_ru: "Сервер баз данных",
+        meaning: "",
         created_at: "2026-04-01T09:00:00Z",
         versions: [
           {
@@ -39,6 +71,7 @@ describe("MyContributionsPage", () => {
         task_type: "term",
         domain: "it",
         text_ru: "Маршрутизатор",
+        meaning: "",
         created_at: "2026-04-01T09:10:00Z",
         versions: [
           {
@@ -57,6 +90,7 @@ describe("MyContributionsPage", () => {
         task_type: "translation",
         domain: "medicine",
         text_ru: "Клиническое исследование",
+        meaning: "",
         created_at: "2026-04-01T09:20:00Z",
         versions: [
           {

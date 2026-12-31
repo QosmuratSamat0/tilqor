@@ -17,6 +17,7 @@ function mockTasks() {
         type: "translation",
         domain: "it",
         text_ru: "Сервер не отвечает.",
+        meaning: "",
         definition: "",
         created_at: createdAt,
       },
@@ -25,6 +26,7 @@ function mockTasks() {
         type: "translation",
         domain: "it",
         text_ru: "Сеть работает.",
+        meaning: "",
         definition: "",
         created_at: createdAt,
       },
@@ -50,6 +52,7 @@ describe("TaskListPage own submission mark", () => {
         task_type: "translation",
         domain: "it",
         text_ru: "Сервер не отвечает.",
+        meaning: "",
         created_at: createdAt,
         versions: [
           {
@@ -80,6 +83,37 @@ describe("TaskListPage own submission mark", () => {
     expect(
       within(card("Сеть работает.")).queryByText(/Статус вашего варианта/)
     ).not.toBeInTheDocument();
+  });
+
+  it("shows the meaning label only for words that have one", async () => {
+    vi.spyOn(api.contributions, "me").mockResolvedValue([]);
+    vi.spyOn(api.tasks, "list").mockResolvedValue({
+      count: 3,
+      next: null,
+      previous: null,
+      results: [
+        ["лук", "овощ"],
+        ["лук", "оружие"],
+        ["кэш", ""],
+      ].map(([text_ru, meaning], index) => ({
+        id: index + 1,
+        type: "term" as const,
+        domain: "everyday" as const,
+        text_ru,
+        meaning,
+        definition: "",
+        created_at: createdAt,
+      })),
+    });
+
+    renderWithProviders(<TaskListPage />, { route: "/tasks", path: "/tasks" });
+
+    const items = await screen.findAllByText(/^(лук|кэш)$/);
+    expect(items.map((item) => item.textContent)).toEqual([
+      "лук · овощ",
+      "лук · оружие",
+      "кэш",
+    ]);
   });
 
   it("keeps the task list usable when own submissions fail to load", async () => {

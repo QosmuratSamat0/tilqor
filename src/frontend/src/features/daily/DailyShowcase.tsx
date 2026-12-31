@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { api } from "../../shared/api/client";
 import { queryKeys } from "../../shared/api/queryKeys";
-import { Button, ErrorMessage } from "../../shared/ui";
+import { Button, ErrorMessage, TermLabel } from "../../shared/ui";
 import styles from "./DailyShowcase.module.css";
 
 export function DailyShowcase() {
@@ -43,7 +43,9 @@ export function DailyShowcase() {
             </span>
             <div className={styles.termPair}>
               <span className={styles.termKk}>{wotd.text_kk}</span>
-              <span className={styles.termRu}>{wotd.text_ru}</span>
+              <span className={styles.termRu}>
+                <TermLabel text={wotd.text_ru} meaning={wotd.meaning} />
+              </span>
             </div>
             {wotd.definition ? (
               <p className={styles.definition}>{wotd.definition}</p>
@@ -70,7 +72,8 @@ export function DailyShowcase() {
               <li key={item.id} className={styles.listItem}>
                 <div className={styles.listHeader}>
                   <Link to={`/dictionary/${item.term_id}`}>
-                    {item.text_kk} — {item.text_ru}
+                    {item.text_kk} —{" "}
+                    <TermLabel text={item.text_ru} meaning={item.meaning} />
                   </Link>
                   <span className={styles.meta}>
                     {t("home.topWordVotes", { count: item.preference_count })}

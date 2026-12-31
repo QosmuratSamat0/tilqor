@@ -10,6 +10,7 @@ import {
   Pagination,
   Select,
   StatusBadge,
+  TermLabel,
 } from "../../shared/ui";
 import styles from "./ContributePages.module.css";
 
@@ -143,7 +144,9 @@ export function TaskListPage() {
                           })}
                         </span>
                       </div>
-                      <p className={styles.taskText}>{task.text_ru}</p>
+                      <p className={styles.taskText}>
+                        <TermLabel text={task.text_ru} meaning={task.meaning} />
+                      </p>
                       {task.definition ? (
                         <p className={styles.taskDef}>{task.definition}</p>
                       ) : null}

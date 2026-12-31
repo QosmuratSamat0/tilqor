@@ -16,6 +16,7 @@ import {
   ErrorMessage,
   Field,
   StatusBadge,
+  TermLabel,
 } from "../../shared/ui";
 import styles from "./MyContributionsPage.module.css";
 
@@ -161,7 +162,10 @@ export function MyContributionsPage() {
                     </span>
                   </div>
                   <div className={styles.sourceText}>
-                    {contribution.text_ru}
+                    <TermLabel
+                      text={contribution.text_ru}
+                      meaning={contribution.meaning}
+                    />
                   </div>
 
                   <div className={styles.versionsTitle}>

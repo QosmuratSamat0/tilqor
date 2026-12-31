@@ -8,6 +8,16 @@ Files loaded by `python manage.py load_seed`. Owner: Dovutbekov Ulykbek.
 | `connectors.csv` | 10 connectors with example sentences | Written for Tilqor, no external source | none needed |
 | `sentences.csv` | 294 Russian sentences | Tatoeba and KazParC, see [data/README.md](../README.md) | in each row |
 
+## Words with several meanings
+
+`terms.csv` has an optional `meaning` column: a short Russian label of 1 to 3 words, at most 40 characters. A file without the column still loads.
+
+- One meaning is one row. Fill in `meaning` only when the same `text_ru` has more than one row, in any domain. Then every one of those rows needs a label, for example `лук` + `овощ` and `лук` + `оружие`.
+- A term is found by `text_ru` + `domain` + `meaning`. Loading the same file again creates no duplicates.
+- If the word is already in the database without a label, add the label to that term in the admin first. Otherwise the command stops with the line number.
+
+The current 50 terms have one meaning each, so the column is not used yet.
+
 ## Terms and connectors are proposals
 
 - The terms, definitions, Kazakh variants and example sentences were checked by a team member. No independent expert has checked them.

@@ -14,6 +14,7 @@ import {
   EmptyState,
   ErrorMessage,
   Field,
+  TermLabel,
 } from "../../shared/ui";
 import { useAuth } from "../auth/AuthContext";
 import styles from "./ReviewPage.module.css";
@@ -201,7 +202,9 @@ export function ReviewPage() {
                   <div className={styles.boxLabel}>
                     {t("review.sourceTextLabel")}
                   </div>
-                  <div className={styles.boxContent}>{currentItem.text_ru}</div>
+                  <div className={styles.boxContent}>
+                    <TermLabel text={currentItem.text_ru} meaning={currentItem.meaning} />
+                  </div>
                   {currentItem.definition ? (
                     <div className={styles.definition}>
                       {currentItem.definition}

@@ -38,6 +38,7 @@ def _build_term_payload(term: Term, eligible_list: list[ContributionVersion]) ->
     return {
         "id": term.pk,
         "text_ru": term.text_ru,
+        "meaning": term.meaning,
         "definition": term.definition,
         "domain": term.domain,
         "source": term.source,
@@ -150,6 +151,7 @@ def daily_catalogue(*, raw_date: str | None = None) -> dict:
             "id": chosen_term.pk,
             "term_id": chosen_term.pk,
             "text_ru": chosen_term.text_ru,
+            "meaning": chosen_term.meaning,
             "definition": chosen_term.definition,
             "domain": chosen_term.domain,
             "text_kk": chosen_v.text_kk,
@@ -169,6 +171,7 @@ def daily_catalogue(*, raw_date: str | None = None) -> dict:
             "id": v.pk,
             "term_id": v.contribution.task.term_id,
             "text_ru": v.contribution.task.term.text_ru,
+            "meaning": v.contribution.task.term.meaning,
             "domain": v.contribution.task.term.domain,
             "text_kk": v.text_kk,
             "public_name": v.source or v.contribution.author.public_name,

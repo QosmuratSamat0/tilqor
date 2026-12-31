@@ -26,6 +26,7 @@ describe("ReviewPage", () => {
         task_type: "translation",
         domain: "it",
         text_ru: "Система искусственного интеллекта",
+        meaning: "",
         definition: "",
       },
     ]);
@@ -35,6 +36,30 @@ describe("ReviewPage", () => {
       finalized_votes: 10,
       match_share: "0.80000000",
     });
+  });
+
+  it("shows the meaning label and the definition before voting", async () => {
+    vi.spyOn(api.reviews, "queue").mockResolvedValue([
+      {
+        id: 302,
+        number: 1,
+        text_kk: "садақ",
+        task_type: "term",
+        domain: "everyday",
+        text_ru: "лук",
+        meaning: "оружие",
+        definition: "Оружие для стрельбы стрелами.",
+      },
+    ]);
+
+    renderWithProviders(<ReviewPage />, {
+      route: "/review",
+      path: "/review",
+      user: reviewerUser,
+    });
+
+    expect(await screen.findByText("лук")).toHaveTextContent("лук · оружие");
+    expect(screen.getByText("Оружие для стрельбы стрелами.")).toBeInTheDocument();
   });
 
   it("requires a reason code for reject/edit, and a linked comment for other", async () => {

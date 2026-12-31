@@ -1,8 +1,14 @@
 import csv
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
 from apps.contributions.domain import normalize_text
+from apps.glossary.domain.meanings import (
+    meaning_format_error,
+    missing_label_error,
+    normalize_meaning,
+)
 from common.choices import Domain
 
 VALID_DOMAINS = set(Domain.values)
@@ -27,6 +33,8 @@ class TermSeedRow:
     source: str
     licence: str
     source_url: str = ""
+    meaning: str = ""
+    line_number: int = 0
 
 
 @dataclass(frozen=True)
@@ -75,18 +83,27 @@ def parse_terms_csv(directory: Path, *, max_variant_length: int = 200) -> list[T
     filename = "terms.csv"
     required = {"text_ru", "definition", "domain", "variants_kk", "source", "licence"}
     rows: list[TermSeedRow] = []
+    seen: set[tuple[str, str, str]] = set()
     for line_no, row in _open_csv_rows(directory, filename, required):
         text_ru = row["text_ru"]
         domain = row["domain"]
         source = row["source"]
         licence = row["licence"]
         source_url = row.get("source_url", "")
+        meaning = normalize_meaning(row.get("meaning", ""))
         if not text_ru:
             raise SeedFormatError(filename, line_no, "text_ru cannot be empty.")
         if len(text_ru) > 200:
             raise SeedFormatError(filename, line_no, "text_ru exceeds 200 characters.")
         if domain not in VALID_DOMAINS:
             raise SeedFormatError(filename, line_no, f"Invalid domain '{domain}'.")
+        if error := meaning_format_error(meaning):
+            raise SeedFormatError(filename, line_no, error)
+        if (text_ru, domain, meaning) in seen:
+            raise SeedFormatError(
+                filename, line_no, f"Duplicate term '{text_ru}' with the same domain and meaning."
+            )
+        seen.add((text_ru, domain, meaning))
         if not source and licence:
             raise SeedFormatError(
                 filename,
@@ -125,8 +142,15 @@ def parse_terms_csv(directory: Path, *, max_variant_length: int = 200) -> list[T
                 source=source,
                 licence=licence,
                 source_url=source_url,
+                meaning=meaning,
+                line_number=line_no,
             )
         )
+
+    entries = Counter(row.text_ru for row in rows)
+    for row in rows:
+        if entries[row.text_ru] > 1 and not row.meaning:
+            raise SeedFormatError(filename, row.line_number, missing_label_error(row.text_ru))
     return rows
 
 

@@ -45,16 +45,30 @@ class QueueSerializer(serializers.ModelSerializer):
     task_type = serializers.CharField(source="contribution.task.type")
     domain = serializers.CharField(source="contribution.task.domain")
     text_ru = serializers.SerializerMethodField()
+    meaning = serializers.SerializerMethodField()
     definition = serializers.SerializerMethodField()
 
     class Meta:
         model = ContributionVersion
-        fields = ("id", "number", "text_kk", "task_type", "domain", "text_ru", "definition")
+        fields = (
+            "id",
+            "number",
+            "text_kk",
+            "task_type",
+            "domain",
+            "text_ru",
+            "meaning",
+            "definition",
+        )
         read_only_fields = fields
 
     def get_text_ru(self, version) -> str:
         task = version.contribution.task
         return task.source_sentence.text_ru if task.source_sentence_id else task.term.text_ru
+
+    def get_meaning(self, version) -> str:
+        task = version.contribution.task
+        return task.term.meaning if task.term_id else ""
 
     def get_definition(self, version) -> str:
         task = version.contribution.task

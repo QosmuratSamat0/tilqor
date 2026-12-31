@@ -39,8 +39,9 @@ def _wrong_options(term: PracticeTerm, terms: list[PracticeTerm], kind: str, rng
     used = term.variant_keys if to_kk else {_key(term.text_ru)}
     options: list[str] = []
     for other in others:
-        # Terms sharing a Kazakh word would make both options correct.
-        if term.variant_keys & other.variant_keys:
+        # Terms sharing a Kazakh word, or another meaning of the same Russian word,
+        # would make both options correct.
+        if term.variant_keys & other.variant_keys or _key(term.text_ru) == _key(other.text_ru):
             continue
         text = other.answer_kk if to_kk else other.text_ru
         if _key(text) in used:

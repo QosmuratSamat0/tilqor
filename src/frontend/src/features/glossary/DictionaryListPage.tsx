@@ -12,6 +12,7 @@ import {
   Field,
   Pagination,
   Select,
+  TermLabel,
 } from "../../shared/ui";
 import styles from "./DictionaryPages.module.css";
 
@@ -157,7 +158,9 @@ export function DictionaryListPage() {
                     </Link>
                   </div>
 
-                  <h2 className={styles.termRu}>{term.text_ru}</h2>
+                  <h2 className={styles.termRu}>
+                    <TermLabel text={term.text_ru} meaning={term.meaning} />
+                  </h2>
                   {term.definition ? (
                     <p className={styles.definition}>{term.definition}</p>
                   ) : null}

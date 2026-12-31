@@ -24,6 +24,7 @@ class PendingVariantSerializer(DictionaryVariantSerializer):
 class DictionaryTermSerializer(serializers.Serializer):
     id = serializers.IntegerField(read_only=True)
     text_ru = serializers.CharField(read_only=True)
+    meaning = serializers.CharField(read_only=True, allow_blank=True)
     definition = serializers.CharField(read_only=True, allow_blank=True)
     domain = serializers.ChoiceField(choices=Domain.choices, read_only=True)
     source = serializers.CharField(read_only=True, allow_blank=True)
@@ -52,6 +53,7 @@ class WordOfTheDaySerializer(serializers.Serializer):
     id = serializers.IntegerField(read_only=True)
     term_id = serializers.IntegerField(read_only=True)
     text_ru = serializers.CharField(read_only=True)
+    meaning = serializers.CharField(read_only=True, allow_blank=True)
     definition = serializers.CharField(read_only=True, allow_blank=True)
     domain = serializers.ChoiceField(choices=Domain.choices, read_only=True)
     text_kk = serializers.CharField(read_only=True)
@@ -63,6 +65,7 @@ class TopWordSerializer(serializers.Serializer):
     id = serializers.IntegerField(read_only=True)
     term_id = serializers.IntegerField(read_only=True)
     text_ru = serializers.CharField(read_only=True)
+    meaning = serializers.CharField(read_only=True, allow_blank=True)
     domain = serializers.ChoiceField(choices=Domain.choices, read_only=True)
     text_kk = serializers.CharField(read_only=True)
     public_name = serializers.CharField(read_only=True)
