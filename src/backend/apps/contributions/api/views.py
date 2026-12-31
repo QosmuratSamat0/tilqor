@@ -23,6 +23,7 @@ from apps.contributions.errors import ContributionError
 from apps.contributions.models import Task
 from apps.contributions.selectors import active_tasks, own_contributions, task_detail
 from apps.contributions.services import set_preference, submit_contribution, submit_version
+from apps.core.rate_limits import SubmissionThrottle
 from common.choices import Domain
 from common.serializers import (
     AnyErrorSerializer,
@@ -108,6 +109,8 @@ class TaskDetailView(APIView):
 
 
 class TaskContributionView(APIView):
+    throttle_classes = [SubmissionThrottle]
+
     @extend_schema(
         tags=["tasks"],
         request=TextInputSerializer,
@@ -116,6 +119,7 @@ class TaskContributionView(APIView):
             400: FieldErrorsSerializer,
             403: AnyErrorSerializer,
             409: FieldErrorsSerializer,
+            429: DetailErrorSerializer,
         },
     )
     def post(self, request, task_id: int):
@@ -174,6 +178,8 @@ class MyContributionsView(APIView):
 
 
 class ContributionVersionView(APIView):
+    throttle_classes = [SubmissionThrottle]
+
     @extend_schema(
         tags=["contributions"],
         request=TextInputSerializer,
@@ -182,6 +188,7 @@ class ContributionVersionView(APIView):
             400: FieldErrorsSerializer,
             403: AnyErrorSerializer,
             409: FieldErrorsSerializer,
+            429: DetailErrorSerializer,
         },
     )
     def post(self, request, contribution_id: int):

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ApiError, type FieldErrors } from "../../shared/api/client";
+import { errorFeedback } from "../../shared/i18n/feedback";
 import { Button, ErrorMessage, Field } from "../../shared/ui";
 import { useAuth } from "./AuthContext";
 import styles from "./AuthPages.module.css";
@@ -39,7 +40,7 @@ export function LoginPage() {
       if (err instanceof ApiError) {
         setFieldErrors(err.fieldErrors);
         if (err.detail) {
-          setDetailError(err.detail);
+          setDetailError(errorFeedback(err, t).detail);
         } else if (!err.hasFieldErrors) {
           setDetailError(err.message);
         }
