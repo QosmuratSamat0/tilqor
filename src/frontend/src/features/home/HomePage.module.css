@@ -106,7 +106,7 @@
 }
 
 .domainCard:hover {
-  border-color: var(--color-primary);
+  border-color: var(--color-link);
 }
 
 .domainName {
@@ -118,6 +118,6 @@
 .domainAction {
   font-size: var(--text-xs);
   font-weight: 600;
-  color: var(--color-primary);
+  color: var(--color-link);
 }
 

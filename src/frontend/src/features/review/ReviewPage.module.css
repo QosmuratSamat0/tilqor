@@ -72,7 +72,7 @@
   padding: 0.125rem var(--space-2);
   border-radius: var(--radius-sm);
   background-color: var(--color-primary-subtle);
-  color: var(--color-primary);
+  color: var(--color-link);
 }
 
 .compareBox {
@@ -148,7 +148,7 @@
 }
 
 .radioOptionSelected {
-  border-color: var(--color-primary);
+  border-color: var(--color-link);
   background-color: var(--color-primary-subtle);
 }
 

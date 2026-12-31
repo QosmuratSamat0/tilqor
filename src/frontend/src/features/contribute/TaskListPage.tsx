@@ -1,18 +1,53 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { api } from "../../shared/api/client";
+import { api, type DomainEnum, type Task } from "../../shared/api/client";
 import { queryKeys } from "../../shared/api/queryKeys";
 import {
   Button,
+  ChipGroup,
+  DomainMotif,
   EmptyState,
   ErrorMessage,
+  Ornament,
+  ORNAMENT_PARTS,
   Pagination,
-  Select,
   StatusBadge,
   TermLabel,
+  domainColorClass,
 } from "../../shared/ui";
+import { countTodayContributions } from "../today/dailyProgress";
+import { useOwnContributions } from "../today/queries";
 import styles from "./ContributePages.module.css";
+
+const DOMAINS: DomainEnum[] = ["it", "medicine", "engineering", "everyday"];
+const TYPES: Task["type"][] = ["term", "translation"];
+
+/** Today's ornament, with the same count as on «Сегодня». */
+function DayStrip() {
+  const { t } = useTranslation();
+  const { data, isPending, isError } = useOwnContributions();
+
+  if (!data || isError) {
+    return (
+      <section className={styles.dayStrip}>
+        <p role="status">{isPending ? t("app.loading") : t("today.ornamentError")}</p>
+      </section>
+    );
+  }
+
+  const done = Math.min(countTodayContributions(data), ORNAMENT_PARTS);
+  return (
+    <section className={styles.dayStrip}>
+      <Ornament parts={done} className={styles.dayOrnament} />
+      <p>
+        <strong>{t("tasks.dayCount", { done, total: ORNAMENT_PARTS })}</strong>
+        <br />
+        {done < ORNAMENT_PARTS ? t("tasks.dayHint") : t("tasks.dayDone")}
+      </p>
+    </section>
+  );
+}
 
 export function TaskListPage() {
   const { t } = useTranslation();
@@ -37,10 +72,7 @@ export function TaskListPage() {
   });
 
   // Own submissions only mark tasks as done; the list stays usable if they fail to load.
-  const { data: ownContributions } = useQuery({
-    queryKey: queryKeys.contributions.me,
-    queryFn: () => api.contributions.me(),
-  });
+  const { data: ownContributions } = useOwnContributions();
   const ownStatusByTask = new Map(
     (ownContributions ?? []).map((own) => [
       own.task_id,
@@ -49,6 +81,7 @@ export function TaskListPage() {
   );
 
   function updateFilter(key: "domain" | "type", value: string) {
+    if (value === (key === "domain" ? domain : type)) return;
     const next = new URLSearchParams(searchParams);
     if (value) {
       next.set(key, value);
@@ -56,7 +89,7 @@ export function TaskListPage() {
       next.delete(key);
     }
     next.delete("page");
-    setSearchParams(next);
+    setSearchParams(next, { preventScrollReset: true });
   }
 
   function handlePageChange(nextPage: number) {
@@ -69,39 +102,42 @@ export function TaskListPage() {
     setSearchParams(next);
   }
 
+  function clearFilters() {
+    const next = new URLSearchParams(searchParams);
+    for (const key of ["domain", "type", "page"]) next.delete(key);
+    setSearchParams(next);
+  }
+
   const domainOptions = [
-    { value: "", label: t("domains.all") },
-    { value: "it", label: t("domains.it") },
-    { value: "medicine", label: t("domains.medicine") },
-    { value: "engineering", label: t("domains.engineering") },
-    { value: "everyday", label: t("domains.everyday") },
+    { value: "", label: t("topics.all") },
+    ...DOMAINS.map((value) => ({ value: value as string, label: t(`topics.${value}`) })),
   ];
 
   const typeOptions = [
-    { value: "", label: t("taskTypes.all") },
-    { value: "translation", label: t("taskTypes.translation") },
-    { value: "term", label: t("taskTypes.term") },
+    { value: "", label: t("tasks.type.all") },
+    ...TYPES.map((value) => ({ value: value as string, label: t(`tasks.type.${value}`) })),
   ];
 
   return (
     <div>
       <header className={styles.header}>
         <h1 className={styles.title}>{t("tasks.title")}</h1>
-        <p className={styles.subtitle}>{t("tasks.subtitle")}</p>
       </header>
 
+      <DayStrip />
+
       <div className={styles.filters}>
-        <Select
-          label={t("tasks.filterDomainLabel")}
-          value={domain}
+        <ChipGroup
+          label={t("topics.label")}
           options={domainOptions}
-          onChange={(e) => updateFilter("domain", e.target.value)}
+          value={domain}
+          onChange={(value) => updateFilter("domain", value)}
         />
-        <Select
+        <ChipGroup
           label={t("tasks.filterTypeLabel")}
-          value={type}
           options={typeOptions}
-          onChange={(e) => updateFilter("type", e.target.value)}
+          value={type}
+          onChange={(value) => updateFilter("type", value)}
         />
       </div>
 
@@ -123,6 +159,7 @@ export function TaskListPage() {
           <EmptyState
             title={t("tasks.emptyTitle")}
             description={t("tasks.emptyDescription")}
+            action={<Button onClick={clearFilters}>{t("tasks.showAll")}</Button>}
           />
         ) : (
           <>
@@ -130,34 +167,34 @@ export function TaskListPage() {
               {data.results.map((task) => {
                 const ownStatus = ownStatusByTask.get(task.id);
                 return (
-                  <li key={task.id} className={styles.taskCard}>
-                    <div className={styles.taskInfo}>
-                      <div className={styles.badges}>
-                        <span className={styles.domainBadge}>
-                          {t(`domains.${task.domain}`, {
-                            defaultValue: task.domain,
-                          })}
+                  <li key={task.id}>
+                    <Link to={`/tasks/${task.id}`} className={styles.taskRow}>
+                      <span
+                        className={`${styles.swatch} ${domainColorClass(task.domain)}`}
+                      >
+                        <DomainMotif domain={task.domain} />
+                      </span>
+                      <span className={styles.taskInfo}>
+                        <span className={styles.taskText} lang="ru">
+                          <TermLabel text={task.text_ru} meaning={task.meaning} />
                         </span>
-                        <span className={styles.typeBadge}>
-                          {t(`taskTypes.${task.type}`, {
-                            defaultValue: task.type,
-                          })}
+                        {task.definition ? (
+                          <span className={styles.taskDef} lang="ru">
+                            {task.definition}
+                          </span>
+                        ) : null}
+                        <span className={styles.taskDef}>
+                          {t(`topics.${task.domain}`, { defaultValue: task.domain })}
                         </span>
-                      </div>
-                      <p className={styles.taskText}>
-                        <TermLabel text={task.text_ru} meaning={task.meaning} />
-                      </p>
-                      {task.definition ? (
-                        <p className={styles.taskDef}>{task.definition}</p>
-                      ) : null}
-                      {ownStatus ? (
-                        <p className={styles.taskOwnStatus}>
-                          {t("contribute.ownStatus")} <StatusBadge status={ownStatus} />
-                        </p>
-                      ) : null}
-                    </div>
-                    <Link to={`/tasks/${task.id}`} className={styles.taskLink}>
-                      {t("tasks.openTaskButton")}
+                        {ownStatus ? (
+                          <span className={styles.taskOwnStatus}>
+                            {t("contribute.ownStatus")} <StatusBadge status={ownStatus} />
+                          </span>
+                        ) : null}
+                      </span>
+                      <span className={styles.taskType}>
+                        {t(`tasks.type.${task.type}`, { defaultValue: task.type })}
+                      </span>
                     </Link>
                   </li>
                 );

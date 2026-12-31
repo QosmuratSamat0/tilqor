@@ -49,7 +49,7 @@ export function DictionaryListPage() {
       next.delete("q");
     }
     next.delete("page");
-    setSearchParams(next);
+    setSearchParams(next, { preventScrollReset: true });
   }
 
   function handleDomainChange(nextDomain: string) {
@@ -60,7 +60,7 @@ export function DictionaryListPage() {
       next.delete("domain");
     }
     next.delete("page");
-    setSearchParams(next);
+    setSearchParams(next, { preventScrollReset: true });
   }
 
   function handlePageChange(nextPage: number) {
