@@ -4,6 +4,8 @@ import { apiUrl } from "./apiUrl";
 export type CurrentUser = components["schemas"]["CurrentUser"];
 export type RegisterRequest = components["schemas"]["RegisterRequest"];
 export type LoginRequest = components["schemas"]["LoginRequest"];
+export type PasswordResetConfirmRequest =
+  components["schemas"]["PasswordResetConfirmRequest"];
 export type RoleEnum = components["schemas"]["RoleEnum"];
 export type DomainEnum = components["schemas"]["DomainEnum"];
 export type TypeEnum = components["schemas"]["TypeEnum"];
@@ -222,6 +224,10 @@ export const api = {
     register: (body: RegisterRequest) =>
       apiRequest<CurrentUser>("/api/auth/register/", { method: "POST", body }),
     logout: () => apiRequest<void>("/api/auth/logout/", { method: "POST" }),
+    requestPasswordReset: (email: string) =>
+      apiRequest<void>("/api/auth/password-reset/", { method: "POST", body: { email } }),
+    confirmPasswordReset: (body: PasswordResetConfirmRequest) =>
+      apiRequest<void>("/api/auth/password-reset/confirm/", { method: "POST", body }),
     acceptTerms: () =>
       apiRequest<CurrentUser>("/api/auth/accept-terms/", { method: "POST" }),
   },

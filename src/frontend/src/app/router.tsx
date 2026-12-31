@@ -3,6 +3,8 @@ import { Layout } from "./Layout";
 import { HomePage } from "../features/home/HomePage";
 import { LoginPage } from "../features/auth/LoginPage";
 import { RegisterPage } from "../features/auth/RegisterPage";
+import { ForgotPasswordPage } from "../features/auth/ForgotPasswordPage";
+import { ResetPasswordPage } from "../features/auth/ResetPasswordPage";
 import { ProtectedRoute } from "../features/auth/ProtectedRoute";
 import { TaskListPage } from "../features/contribute/TaskListPage";
 import { TaskDetailPage } from "../features/contribute/TaskDetailPage";
@@ -20,6 +22,8 @@ export const routes: RouteObject[] = [
       { index: true, element: <HomePage /> },
       { path: "login", element: <LoginPage /> },
       { path: "register", element: <RegisterPage /> },
+      { path: "forgot-password", element: <ForgotPasswordPage /> },
+      { path: "reset-password", element: <ResetPasswordPage /> },
       {
         path: "practice",
         element: (

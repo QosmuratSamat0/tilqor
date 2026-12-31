@@ -46,6 +46,16 @@ class LoginSerializer(serializers.Serializer):
     password = serializers.CharField(write_only=True, trim_whitespace=False)
 
 
+class PasswordResetRequestSerializer(serializers.Serializer):
+    email = serializers.EmailField(max_length=254)
+
+
+class PasswordResetConfirmSerializer(serializers.Serializer):
+    uid = serializers.CharField(max_length=64)
+    token = serializers.CharField(max_length=128, write_only=True)
+    password = serializers.CharField(write_only=True, trim_whitespace=False)
+
+
 class CurrentUserSerializer(serializers.ModelSerializer):
     accepted_terms = serializers.BooleanField(read_only=True)
 

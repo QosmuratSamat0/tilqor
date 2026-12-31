@@ -9,6 +9,7 @@ import styles from "./AuthPages.module.css";
 
 interface LocationState {
   from?: string;
+  passwordChanged?: boolean;
 }
 
 export function LoginPage() {
@@ -57,6 +58,12 @@ export function LoginPage() {
       <h1 className={styles.title}>{t("auth.loginTitle")}</h1>
       <p className={styles.subtitle}>{t("auth.loginSubtitle")}</p>
 
+      {state?.passwordChanged ? (
+        <div className={styles.success} role="status">
+          {t("auth.passwordChanged")}
+        </div>
+      ) : null}
+
       {detailError ? <ErrorMessage>{detailError}</ErrorMessage> : null}
 
       <form onSubmit={(e) => void handleSubmit(e)} noValidate>
@@ -80,6 +87,8 @@ export function LoginPage() {
           onChange={(e) => setPassword(e.target.value)}
           error={fieldErrors.password}
         />
+
+        <Link to="/forgot-password">{t("auth.forgotPasswordLink")}</Link>
 
         <div className={styles.actions}>
           <Button type="submit" variant="primary" disabled={submitting}>

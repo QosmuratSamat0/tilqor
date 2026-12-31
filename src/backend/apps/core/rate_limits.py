@@ -104,6 +104,13 @@ def refund(*limits: tuple[str, str]) -> None:
         )
 
 
+def clear(*limits: tuple[str, str]) -> None:
+    """Forget all requests counted in the given limits."""
+    RateLimitCounter.objects.filter(
+        key__in=[_key(scope, identity) for scope, identity in limits]
+    ).delete()
+
+
 class UserRateThrottle(BaseThrottle):
     """Counts every request of a signed-in user in one scope; DRF runs it after permissions."""
 
