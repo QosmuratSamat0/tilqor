@@ -3,6 +3,7 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.core.rate_limits import ReviewThrottle
 from apps.verification.api.serializers import (
     QueueSerializer,
     ReviewInputSerializer,
@@ -18,6 +19,7 @@ from common.serializers import AnyErrorSerializer, DetailErrorSerializer
 
 class ReviewView(APIView):
     permission_classes = [IsReviewer]
+    throttle_classes = [ReviewThrottle]
 
     @extend_schema(
         tags=["reviews"],
@@ -27,6 +29,7 @@ class ReviewView(APIView):
             400: AnyErrorSerializer,
             403: DetailErrorSerializer,
             409: DetailErrorSerializer,
+            429: DetailErrorSerializer,
         },
     )
     def post(self, request):

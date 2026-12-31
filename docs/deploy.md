@@ -74,6 +74,34 @@ Check: `https://<site>/api/health/` returns `{"status": "ok", "database": "ok"}`
 
 Rollback: `~/tilqor/deploy/deploy.sh <older-sha>` on the server (tags are listed on the GHCR package page).
 
+### Request limits
+
+The API limits sign-in, registration and submissions (NFR-03, risk R-05). Over the limit it answers
+`429` with the code `throttled` and a `Retry-After` header. The defaults work without any setting;
+to change one, add it to `~/tilqor/.env` and recreate the backend container (`restart` does not
+read `.env` again):
+
+```bash
+cd ~/tilqor && docker compose -f docker-compose.prod.yml up -d backend
+```
+
+| Variable | Default | Counts |
+|---|---|---|
+| `RATE_LIMIT_LOGIN` | `10/15m` | failed sign-ins per username and IP address |
+| `RATE_LIMIT_LOGIN_IP` | `100/1h` | failed sign-ins per IP address |
+| `RATE_LIMIT_REGISTER` | `20/1h` | registrations with valid data per IP address |
+| `RATE_LIMIT_SUBMISSION` | `60/1h` | translations, terms and new versions per user, including refused ones |
+| `RATE_LIMIT_REVIEW` | `120/1h` | reviews per user, including refused ones |
+
+The format is `<requests>/<window>` with the units `s`, `m` and `h`. A wrong value stops the backend
+at start. The counters are in PostgreSQL, so all gunicorn workers share them.
+
+The client address comes from the last `X-Forwarded-For` value, which Caddy writes, and only when
+`DJANGO_SECURE_PROXY=true`. The backend port must stay closed to the internet. Do not put
+another proxy (for example, Cloudflare) in front of Caddy without changing how the client address
+reaches the backend: the last value would be the proxy's address, shared by all users. Setting
+`trusted_proxies` in the Caddyfile is not enough, because Caddy then appends the proxy's address.
+
 ## 4. Backups
 ```bash
 mkdir -p ~/backups
