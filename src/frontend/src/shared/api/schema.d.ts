@@ -487,6 +487,7 @@ export interface components {
         DictionaryTerm: {
             readonly id: number;
             readonly text_ru: string;
+            readonly meaning: string;
             readonly definition: string;
             readonly domain: components["schemas"]["DomainEnum"];
             readonly source: string;
@@ -496,6 +497,7 @@ export interface components {
         DictionaryTermDetail: {
             readonly id: number;
             readonly text_ru: string;
+            readonly meaning: string;
             readonly definition: string;
             readonly domain: components["schemas"]["DomainEnum"];
             readonly source: string;
@@ -530,6 +532,7 @@ export interface components {
             readonly type: components["schemas"]["TypeEnum"];
             readonly domain: components["schemas"]["DomainEnum"];
             readonly text_ru: string;
+            readonly meaning: string;
             readonly text_kk: string;
             readonly version: number;
             readonly source_url: string;
@@ -589,6 +592,7 @@ export interface components {
             readonly task_type: string;
             readonly domain: string;
             readonly text_ru: string;
+            readonly meaning: string;
             /** Format: date-time */
             readonly created_at: string;
             readonly versions: components["schemas"]["OwnVersion"][];
@@ -646,6 +650,7 @@ export interface components {
             task_type: string;
             domain: string;
             readonly text_ru: string;
+            readonly meaning: string;
             readonly definition: string;
         };
         RecommendedVariant: {
@@ -719,6 +724,7 @@ export interface components {
             readonly type: components["schemas"]["TypeEnum"];
             readonly domain: components["schemas"]["DomainEnum"];
             readonly text_ru: string;
+            readonly meaning: string;
             readonly definition: string;
             /** Format: date-time */
             readonly created_at: string;
@@ -737,6 +743,7 @@ export interface components {
             readonly type: components["schemas"]["TypeEnum"];
             readonly domain: components["schemas"]["DomainEnum"];
             readonly text_ru: string;
+            readonly meaning: string;
             readonly definition: string;
             /** Format: date-time */
             readonly created_at: string;
@@ -775,6 +782,7 @@ export interface components {
             readonly id: number;
             readonly term_id: number;
             readonly text_ru: string;
+            readonly meaning: string;
             readonly domain: components["schemas"]["DomainEnum"];
             readonly text_kk: string;
             readonly public_name: string;
@@ -825,6 +833,7 @@ export interface components {
             readonly id: number;
             readonly term_id: number;
             readonly text_ru: string;
+            readonly meaning: string;
             readonly definition: string;
             readonly domain: components["schemas"]["DomainEnum"];
             readonly text_kk: string;

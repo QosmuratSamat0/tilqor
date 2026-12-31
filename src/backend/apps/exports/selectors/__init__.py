@@ -33,6 +33,7 @@ def export_records() -> list[dict]:
         if task.type == Task.Type.TRANSLATION:
             sentence = task.source_sentence
             text_ru = sentence.text_ru
+            meaning = ""
             source_url = sentence.source_url
             licence = sentence.licence or settings.DATASET_LICENCE
             attribution = sentence.attribution
@@ -41,6 +42,7 @@ def export_records() -> list[dict]:
         else:
             term = task.term
             text_ru = term.text_ru
+            meaning = term.meaning
             source_url = term.source_url
             licence = version.licence or settings.DATASET_LICENCE
             attribution = version.source or term.source
@@ -58,6 +60,7 @@ def export_records() -> list[dict]:
                 task_type=task.type,
                 domain=task.domain,
                 text_ru=text_ru,
+                meaning=meaning,
                 text_kk=version.text_kk,
                 version_number=version.number,
                 source_url=source_url,

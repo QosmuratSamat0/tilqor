@@ -54,6 +54,18 @@ def test_synonyms_and_shared_words_are_never_wrong_options():
             assert not wrong & {"Шарт", "келісімшарт", "условие", "контракт"}
 
 
+def test_another_meaning_of_the_same_word_is_never_a_wrong_option():
+    terms = [
+        _term(1, ru="лук", kk="пияз"),
+        _term(2, ru="лук", kk="садақ"),
+        *[_term(number) for number in range(3, 8)],
+    ]
+    for seed in range(30):
+        for question in build_questions(terms, count=7, rng=Random(seed)):
+            if question["term_id"] in (1, 2):
+                assert not {"пияз", "садақ"} <= set(question["options"])
+
+
 def test_wrong_options_prefer_the_same_domain():
     terms = [_term(number) for number in range(1, 5)]
     terms += [_term(number, domain="medicine") for number in range(5, 9)]

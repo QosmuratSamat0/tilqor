@@ -16,15 +16,19 @@ class PreferenceInputSerializer(serializers.Serializer):
 
 class TaskSerializer(serializers.ModelSerializer):
     text_ru = serializers.SerializerMethodField()
+    meaning = serializers.SerializerMethodField()
     definition = serializers.SerializerMethodField()
 
     class Meta:
         model = Task
-        fields = ("id", "type", "domain", "text_ru", "definition", "created_at")
+        fields = ("id", "type", "domain", "text_ru", "meaning", "definition", "created_at")
         read_only_fields = fields
 
     def get_text_ru(self, task: Task) -> str:
         return task.source_sentence.text_ru if task.source_sentence_id else task.term.text_ru
+
+    def get_meaning(self, task: Task) -> str:
+        return task.term.meaning if task.term_id else ""
 
     def get_definition(self, task: Task) -> str:
         return task.term.definition if task.term_id else ""
@@ -148,13 +152,27 @@ class OwnContributionSerializer(serializers.ModelSerializer):
     task_type = serializers.CharField(source="task.type", read_only=True)
     domain = serializers.CharField(source="task.domain", read_only=True)
     text_ru = serializers.SerializerMethodField()
+    meaning = serializers.SerializerMethodField()
     versions = OwnVersionSerializer(many=True, read_only=True)
 
     class Meta:
         model = Contribution
-        fields = ("id", "task_id", "task_type", "domain", "text_ru", "created_at", "versions")
+        fields = (
+            "id",
+            "task_id",
+            "task_type",
+            "domain",
+            "text_ru",
+            "meaning",
+            "created_at",
+            "versions",
+        )
         read_only_fields = fields
 
     def get_text_ru(self, contribution: Contribution) -> str:
         task = contribution.task
         return task.source_sentence.text_ru if task.source_sentence_id else task.term.text_ru
+
+    def get_meaning(self, contribution: Contribution) -> str:
+        task = contribution.task
+        return task.term.meaning if task.term_id else ""

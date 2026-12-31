@@ -16,7 +16,7 @@ describe("TaskDetailPage (translation and term flows)", () => {
   it("asks a four-option question first and shows the real variants after the answer", async () => {
     const user = userEvent.setup();
     vi.spyOn(api.tasks, "detail").mockResolvedValue({
-      id: 22, type: "term", domain: "it", text_ru: "база данных", definition: "",
+      id: 22, type: "term", domain: "it", text_ru: "база данных", meaning: "", definition: "",
       created_at: "2026-04-01T10:00:00Z", own_contribution: null,
       variants: ["дерекқор", "деректер базасы"].map((text_kk, id) => ({ id, text_kk,
         status: "submitted", public_name: "Tilqor team", created_at: "2026-04-01T10:00:00Z" })),
@@ -55,6 +55,7 @@ describe("TaskDetailPage (translation and term flows)", () => {
         type: "translation",
         domain: "it",
         text_ru: "Кэширование ускоряет обработку запросов.",
+        meaning: "",
         definition: "",
         created_at: "2026-04-01T10:00:00Z",
         variants: [],
@@ -65,6 +66,7 @@ describe("TaskDetailPage (translation and term flows)", () => {
         type: "translation",
         domain: "it",
         text_ru: "Кэширование ускоряет обработку запросов.",
+        meaning: "",
         definition: "",
         own_contribution: { id: 50, status: "submitted", latest_version_number: 1 },
         created_at: "2026-04-01T10:00:00Z",
@@ -162,6 +164,7 @@ describe("TaskDetailPage (translation and term flows)", () => {
       type: "term",
       domain: "it",
       text_ru: "Компилятор",
+      meaning: "программа",
       definition: "Программа, переводящая исходный код в машинный код.",
       own_contribution: null,
       created_at: "2026-04-01T10:00:00Z",
@@ -207,6 +210,10 @@ describe("TaskDetailPage (translation and term flows)", () => {
     });
 
     expect(await screen.findByText("Құрастырғыш")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Компилятор · программа");
+    expect(
+      screen.getByText("Программа, переводящая исходный код в машинный код.")
+    ).toBeInTheDocument();
 
     const group = screen.getByRole("group", { name: "Ваш выбор термина" });
     expect(within(group).getByRole("radio", { name: "Компилятор" })).toBeInTheDocument();
@@ -218,7 +225,7 @@ describe("TaskDetailPage (translation and term flows)", () => {
 
   it.each(["translation", "term"] as const)("hides the %s suggestion form after reload", async (type) => {
     vi.spyOn(api.tasks, "detail").mockResolvedValue({
-      id: 10, type, domain: "it", text_ru: "Текст", definition: "",
+      id: 10, type, domain: "it", text_ru: "Текст", meaning: "", definition: "",
       created_at: "2026-04-01T10:00:00Z", variants: [],
       own_contribution: { id: 50, status: "needs_edit", latest_version_number: 2 },
     });
@@ -231,7 +238,7 @@ describe("TaskDetailPage (translation and term flows)", () => {
   it("keeps radio focus while serializing rapid changes of term preference", async () => {
     const user = userEvent.setup();
     vi.spyOn(api.tasks, "detail").mockResolvedValue({
-      id: 22, type: "term", domain: "it", text_ru: "Термин", definition: "",
+      id: 22, type: "term", domain: "it", text_ru: "Термин", meaning: "", definition: "",
       created_at: "2026-04-01T10:00:00Z", own_contribution: null,
       variants: [1, 2].map((id) => ({ id, text_kk: `Вариант ${id}`, status: "submitted",
         public_name: "Автор", created_at: "2026-04-01T10:00:00Z" })),
@@ -259,7 +266,7 @@ describe("TaskDetailPage (translation and term flows)", () => {
     const user = userEvent.setup();
     const task = {
       id: 10, type: "translation" as const, domain: "it" as const,
-      text_ru: "Текст", definition: "", created_at: "2026-04-01T10:00:00Z",
+      text_ru: "Текст", meaning: "", definition: "", created_at: "2026-04-01T10:00:00Z",
       variants: [], own_contribution: null,
     };
     let resolveRefetch!: (value: typeof task) => void;
@@ -285,7 +292,7 @@ describe("TaskDetailPage (translation and term flows)", () => {
     ["future_error", "Future server message."],
   ])("shows API field error %s through i18n with a server fallback", async (code, message) => {
     vi.spyOn(api.tasks, "detail").mockResolvedValue({
-      id: 10, type: "translation", domain: "it", text_ru: "Текст", definition: "",
+      id: 10, type: "translation", domain: "it", text_ru: "Текст", meaning: "", definition: "",
       created_at: "2026-04-01T10:00:00Z", variants: [], own_contribution: null,
     });
     vi.spyOn(api.tasks, "submitContribution").mockRejectedValue(parseErrorPayload(400, {

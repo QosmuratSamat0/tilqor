@@ -15,6 +15,7 @@ import {
   ErrorMessage,
   Field,
   StatusBadge,
+  TermLabel,
 } from "../../shared/ui";
 import { TermQuiz } from "../practice/TermQuiz";
 import styles from "./ContributePages.module.css";
@@ -175,7 +176,9 @@ function TaskDetailContent({ id }: { id: string | undefined }) {
           <div className={styles.sourceLabel}>
             {t("contribute.sourceTextLabel")}
           </div>
-          <h1 className={styles.sourceText}>{task.text_ru}</h1>
+          <h1 className={styles.sourceText}>
+            <TermLabel text={task.text_ru} meaning={task.meaning} />
+          </h1>
           {task.definition ? (
             <div>
               <strong>{t("contribute.definitionLabel")}:</strong>{" "}

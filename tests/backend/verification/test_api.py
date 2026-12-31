@@ -66,19 +66,23 @@ def test_queue_hides_author_votes_and_control_metadata(api_client, reviewer_fact
             "task_type",
             "domain",
             "text_ru",
+            "meaning",
             "definition",
         }
     assert response.data[0]["text_kk"] == "Қазақша мәтін"
 
 
 def test_queue_includes_term_context(api_client, reviewer_factory):
-    term = Term.objects.create(text_ru="Термин", definition="Meaning", domain="it")
+    term = Term.objects.create(
+        text_ru="Термин", meaning="слово", definition="Meaning", domain="it"
+    )
     task = Task.objects.create(type="term", domain="it", term=term)
     contribution = Contribution.objects.create(task=task, author=reviewer_factory())
     ContributionVersion.objects.create(contribution=contribution, number=1, text_kk="Атау")
     api_client.force_authenticate(reviewer_factory())
     row = api_client.get(ROOT + "queue/").data[0]
-    assert (row["task_type"], row["text_ru"], row["definition"]) == ("term", "Термин", "Meaning")
+    assert (row["task_type"], row["text_ru"]) == ("term", "Термин")
+    assert (row["meaning"], row["definition"]) == ("слово", "Meaning")
 
 
 def test_self_duplicate_and_invalid_votes(api_client, reviewer_factory, version):

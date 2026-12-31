@@ -13,6 +13,7 @@ class TermAdmin(admin.ModelAdmin):
     list_display = (
         "id",
         "text_ru",
+        "meaning",
         "domain",
         "source",
         "licence",
@@ -21,7 +22,7 @@ class TermAdmin(admin.ModelAdmin):
         "recommended_at",
     )
     list_filter = ("domain", "licence")
-    search_fields = ("text_ru", "definition", "source")
+    search_fields = ("text_ru", "meaning", "definition", "source")
     readonly_fields = (
         "recommended_version",
         "recommended_reason",

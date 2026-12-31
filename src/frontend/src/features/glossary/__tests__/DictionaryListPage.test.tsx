@@ -9,6 +9,37 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
+describe("DictionaryListPage meanings", () => {
+  it("shows one card per meaning and no label for a word with one meaning", async () => {
+    vi.spyOn(api.dictionary, "list").mockResolvedValue({
+      count: 3,
+      next: null,
+      previous: null,
+      results: [
+        ["лук", "овощ"],
+        ["лук", "оружие"],
+        ["кэш", ""],
+      ].map(([text_ru, meaning], index) => ({
+        id: index + 1,
+        text_ru,
+        meaning,
+        definition: "",
+        domain: "everyday" as const,
+        source: "",
+        recommended: null,
+        alternatives: [],
+      })),
+    });
+
+    renderWithProviders(<DictionaryListPage />, { route: "/dictionary" });
+
+    await screen.findByRole("heading", { name: "кэш" });
+    expect(
+      screen.getAllByRole("heading", { level: 2 }).map((item) => item.textContent)
+    ).toEqual(["лук · овощ", "лук · оружие", "кэш"]);
+  });
+});
+
 describe("DictionaryListPage export links", () => {
   it.each(["", "https://api.example.test"])(
     "uses the API base '%s' for both dataset downloads",

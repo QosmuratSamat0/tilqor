@@ -1,12 +1,15 @@
 from pathlib import Path
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
 from apps.accounts.models import User
 from apps.contributions.models import Contribution, ContributionVersion, SourceSentence, Task
 from apps.glossary.domain.seed import (
+    SeedFormatError,
+    TermSeedRow,
     parse_connectors_csv,
     parse_sentences_csv,
     parse_terms_csv,
@@ -44,6 +47,28 @@ def _get_seed_user(index: int = 0) -> User:
     return user
 
 
+def _get_or_create_term(row: TermSeedRow) -> tuple[Term, bool]:
+    """Find a term by word, domain and meaning; check labels against terms already stored."""
+    key = {"text_ru": row.text_ru, "domain": row.domain, "meaning": row.meaning}
+    term = Term.objects.filter(**key).first()
+    created = term is None
+    if created:
+        term = Term(
+            **key,
+            definition=row.definition,
+            source=row.source,
+            licence=row.licence,
+            source_url=row.source_url,
+        )
+    try:
+        term.clean()
+    except ValidationError as exc:
+        raise SeedFormatError("terms.csv", row.line_number, " ".join(exc.messages)) from exc
+    if created:
+        term.save()
+    return term, created
+
+
 @transaction.atomic
 def load_seed_directory(seed_dir: Path) -> dict[str, int]:
     """Load terms.csv, sentences.csv and connectors.csv idempotently in one transaction."""
@@ -64,16 +89,7 @@ def load_seed_directory(seed_dir: Path) -> dict[str, int]:
     _get_seed_user(0)
 
     for row in term_rows:
-        term, term_created = Term.objects.get_or_create(
-            text_ru=row.text_ru,
-            domain=row.domain,
-            defaults={
-                "definition": row.definition,
-                "source": row.source,
-                "licence": row.licence,
-                "source_url": row.source_url,
-            },
-        )
+        term, term_created = _get_or_create_term(row)
         if term_created:
             created_counts["terms"] += 1
 

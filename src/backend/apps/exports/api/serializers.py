@@ -9,6 +9,7 @@ class ExportRecordSerializer(serializers.Serializer):
     type = serializers.ChoiceField(choices=Task.Type.choices, read_only=True)
     domain = serializers.ChoiceField(choices=Domain.choices, read_only=True)
     text_ru = serializers.CharField(read_only=True)
+    meaning = serializers.CharField(read_only=True, allow_blank=True)
     text_kk = serializers.CharField(read_only=True)
     version = serializers.IntegerField(read_only=True)
     source_url = serializers.CharField(read_only=True, allow_blank=True)
