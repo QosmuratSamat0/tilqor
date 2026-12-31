@@ -59,7 +59,7 @@ describe("request limit messages (TIL-42)", () => {
   it("keeps a translation that was over the limit", async () => {
     const user = userEvent.setup();
     vi.spyOn(api.tasks, "detail").mockResolvedValue({
-      id: 10, type: "translation", domain: "it", text_ru: "Сервер", definition: "",
+      id: 10, type: "translation", domain: "it", text_ru: "Сервер", meaning: "", definition: "",
       created_at: "2026-04-01T10:00:00Z", variants: [], own_contribution: null,
     });
     vi.spyOn(api.tasks, "submitContribution").mockRejectedValueOnce(throttled());
@@ -77,7 +77,7 @@ describe("request limit messages (TIL-42)", () => {
     vi.spyOn(api.contributions, "me").mockResolvedValue([
       {
         id: 1, task_id: 101, task_type: "translation", domain: "it", text_ru: "Сервер",
-        created_at: "2026-04-01T09:00:00Z",
+        meaning: "", created_at: "2026-04-01T09:00:00Z",
         versions: [{ id: 11, number: 1, text_kk: "Сервер", status: "needs_edit",
           decision_reasons: [], created_at: "2026-04-01T09:00:00Z" }],
       },
@@ -96,7 +96,7 @@ describe("request limit messages (TIL-42)", () => {
     const user = userEvent.setup();
     vi.spyOn(api.reviews, "queue").mockResolvedValue([
       { id: 301, number: 1, text_kk: "Сервер", task_type: "translation", domain: "it",
-        text_ru: "Сервер", definition: "" },
+        text_ru: "Сервер", meaning: "", definition: "" },
     ]);
     vi.spyOn(api.reviews, "myStats").mockResolvedValue({
       weight: "1.00", matched_votes: 0, finalized_votes: 0, match_share: null,
