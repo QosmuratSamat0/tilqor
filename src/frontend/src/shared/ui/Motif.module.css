@@ -1,0 +1,23 @@
+.it,
+.it:hover {
+  background-color: var(--color-turquoise);
+  color: var(--color-ink);
+}
+
+.medicine,
+.medicine:hover {
+  background-color: var(--color-pink);
+  color: var(--color-crimson-deep);
+}
+
+.engineering,
+.engineering:hover {
+  background-color: var(--color-deep);
+  color: #ff9db0;
+}
+
+.everyday,
+.everyday:hover {
+  background-color: var(--color-crimson-deep);
+  color: var(--color-text-inverse);
+}

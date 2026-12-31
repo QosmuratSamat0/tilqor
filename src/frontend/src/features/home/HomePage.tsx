@@ -1,24 +1,14 @@
-import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { api, type DomainEnum } from "../../shared/api/client";
-import { queryKeys } from "../../shared/api/queryKeys";
-import { useAuth } from "../auth/AuthContext";
+import type { DomainEnum } from "../../shared/api/client";
 import { DailyShowcase } from "../daily/DailyShowcase";
 import styles from "./HomePage.module.css";
 
 const DOMAINS: DomainEnum[] = ["it", "medicine", "engineering", "everyday"];
 
+/** The home page for visitors; signed-in users see «Сегодня» instead. */
 export function HomePage() {
   const { t } = useTranslation();
-  const { user } = useAuth();
-
-  const { data: test } = useQuery({
-    queryKey: queryKeys.practice.today,
-    queryFn: () => api.practice.today(),
-    enabled: Boolean(user),
-  });
-  const result = test?.result;
 
   return (
     <div>
@@ -50,22 +40,9 @@ export function HomePage() {
 
         <aside className={styles.goalCard} aria-label={t("home.dailyGoalTitle")}>
           <h2 className={styles.goalTitle}>{t("home.dailyGoalTitle")}</h2>
-          {!user ? (
-            <p>{t("home.dailyGoalAnonHint")}</p>
-          ) : result ? (
-            <p>
-              {t("home.dailyGoalProgress", {
-                score: result.score,
-                total: result.total,
-              })}
-            </p>
-          ) : (
-            <p>{t("home.dailyGoalPending")}</p>
-          )}
+          <p>{t("home.dailyGoalAnonHint")}</p>
           <div>
-            <Link to="/practice">
-              {result ? t("home.dailyGoalReview") : t("home.dailyGoalAction")}
-            </Link>
+            <Link to="/practice">{t("home.dailyGoalAction")}</Link>
           </div>
         </aside>
       </section>

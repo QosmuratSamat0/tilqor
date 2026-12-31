@@ -1,6 +1,6 @@
 import { type RouteObject } from "react-router-dom";
 import { Layout } from "./Layout";
-import { HomePage } from "../features/home/HomePage";
+import { IndexPage } from "./IndexPage";
 import { LoginPage } from "../features/auth/LoginPage";
 import { RegisterPage } from "../features/auth/RegisterPage";
 import { ProtectedRoute } from "../features/auth/ProtectedRoute";
@@ -17,7 +17,7 @@ export const routes: RouteObject[] = [
     path: "/",
     element: <Layout />,
     children: [
-      { index: true, element: <HomePage /> },
+      { index: true, element: <IndexPage /> },
       { path: "login", element: <LoginPage /> },
       { path: "register", element: <RegisterPage /> },
       {
