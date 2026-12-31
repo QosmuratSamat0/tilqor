@@ -13,6 +13,7 @@ from apps.accounts.api.serializers import (
     RegisterSerializer,
 )
 from apps.accounts.services import accept_publication_terms, register_user
+from apps.core.rate_limits import client_ip, consume, refund
 from common.serializers import (
     AnyErrorSerializer,
     DetailErrorSerializer,
@@ -37,11 +38,17 @@ class RegisterView(APIView):
     @extend_schema(
         tags=["auth"],
         request=RegisterSerializer,
-        responses={201: CurrentUserSerializer, 400: FieldErrorsSerializer},
+        responses={
+            201: CurrentUserSerializer,
+            400: FieldErrorsSerializer,
+            429: DetailErrorSerializer,
+        },
     )
     def post(self, request):
         serializer = RegisterSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        # Only valid data is counted, so typing mistakes do not use up a classroom's limit.
+        consume(("register", client_ip(request)))
         user = register_user(**serializer.validated_data)
         login(request, user)
         return Response(CurrentUserSerializer(user).data, status=status.HTTP_201_CREATED)
@@ -53,16 +60,27 @@ class LoginView(APIView):
     @extend_schema(
         tags=["auth"],
         request=LoginSerializer,
-        responses={200: CurrentUserSerializer, 400: AnyErrorSerializer},
+        responses={
+            200: CurrentUserSerializer,
+            400: AnyErrorSerializer,
+            429: DetailErrorSerializer,
+        },
     )
     def post(self, request):
         serializer = LoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        address = client_ip(request)
+        # The case of a username must not give extra attempts.
+        username = serializer.validated_data["username"].casefold()
+        limits = (("login", f"{address}|{username}"), ("login_ip", address))
+        # Counted before the password check, so parallel requests cannot exceed the limit.
+        consume(*limits)
         user = authenticate(request, **serializer.validated_data)
         if user is None:
             return Response(
                 {"detail": "Invalid username or password."}, status=status.HTTP_400_BAD_REQUEST
             )
+        refund(*limits)
         login(request, user)
         return Response(CurrentUserSerializer(user).data)
 

@@ -1,5 +1,8 @@
 """Stable feedback codes alongside the existing human-readable API errors."""
 
+import math
+
+from rest_framework.exceptions import Throttled
 from rest_framework.views import exception_handler as drf_exception_handler
 
 
@@ -35,4 +38,9 @@ def exception_handler(exc, context):
                 field: value if isinstance(value, list) else [value]
                 for field, value in codes.items()
             }
+    if isinstance(exc, Throttled) and exc.wait is not None:
+        # The frontend is on another origin and cannot read the Retry-After header.
+        response.data["params"] = {
+            "detail": {"retry_after": exc.wait, "minutes": math.ceil(exc.wait / 60)}
+        }
     return response

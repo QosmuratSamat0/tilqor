@@ -4,6 +4,7 @@ All environment-specific values come from environment variables (see config.exam
 No secrets are stored in this file.
 """
 import os
+import re
 from pathlib import Path
 
 from corsheaders.defaults import default_headers
@@ -40,6 +41,19 @@ def env_bool(name, default=False):
 
 def env_list(name, default=""):
     return [item.strip() for item in os.environ.get(name, default).split(",") if item.strip()]
+
+
+RATE_WINDOW_UNITS = {"s": 1, "m": 60, "h": 3600}
+
+
+def env_rate(name, default):
+    """Parse a limit such as `10/15m` into (requests, window in seconds)."""
+    value = env(name) or default
+    match = re.fullmatch(r"([1-9]\d*)/([1-9]\d*)([smh])", value.strip())
+    if match is None:
+        raise RuntimeError(f"{name} must look like 10/15m (units: s, m, h), got {value!r}.")
+    count, length, unit = match.groups()
+    return int(count), int(length) * RATE_WINDOW_UNITS[unit]
 
 
 SECRET_KEY = env("DJANGO_SECRET_KEY")
@@ -172,9 +186,21 @@ CORS_ALLOW_HEADERS = default_headers
 
 # Production behind Caddy (TIL-34). Caddy terminates HTTPS and redirects HTTP to HTTPS (NFR-03).
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
-if env_bool("DJANGO_SECURE_PROXY"):
+# Also decides whether the client address is read from X-Forwarded-For (rate limits).
+TRUST_PROXY_HEADERS = env_bool("DJANGO_SECURE_PROXY")
+if TRUST_PROXY_HEADERS:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_HSTS_SECONDS = int(env("DJANGO_SECURE_HSTS_SECONDS", "0"))
+
+# Request limits (NFR-03, risk R-05): (requests, window in seconds). Limits per IP address are
+# higher, because students in one classroom can share an address.
+RATE_LIMITS = {
+    "login": env_rate("RATE_LIMIT_LOGIN", "10/15m"),
+    "login_ip": env_rate("RATE_LIMIT_LOGIN_IP", "100/1h"),
+    "register": env_rate("RATE_LIMIT_REGISTER", "20/1h"),
+    "submission": env_rate("RATE_LIMIT_SUBMISSION", "60/1h"),
+    "review": env_rate("RATE_LIMIT_REVIEW", "120/1h"),
+}
 
 # Tasks and contributions (FR-03, FR-07).
 CONTRIBUTION_MAX_LENGTH_TRANSLATION = 1000
