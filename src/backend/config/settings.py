@@ -198,9 +198,30 @@ RATE_LIMITS = {
     "login": env_rate("RATE_LIMIT_LOGIN", "10/15m"),
     "login_ip": env_rate("RATE_LIMIT_LOGIN_IP", "100/1h"),
     "register": env_rate("RATE_LIMIT_REGISTER", "20/1h"),
+    "password_reset": env_rate("RATE_LIMIT_PASSWORD_RESET", "5/1h"),
+    "password_reset_ip": env_rate("RATE_LIMIT_PASSWORD_RESET_IP", "20/1h"),
     "submission": env_rate("RATE_LIMIT_SUBMISSION", "60/1h"),
     "review": env_rate("RATE_LIMIT_REVIEW", "120/1h"),
 }
+
+# Password reset by email (FR-01). A link works once and for 1 hour.
+PASSWORD_RESET_TIMEOUT = 60 * 60
+# Address of the frontend, used in the link.
+FRONTEND_URL = (env("FRONTEND_URL") or "http://localhost:5173").rstrip("/")
+EMAIL_HOST = env("EMAIL_HOST") or ""
+EMAIL_PORT = int(env("EMAIL_PORT") or "587")
+EMAIL_HOST_USER = env("EMAIL_HOST_USER") or ""
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD") or ""
+# The connection is always encrypted: TLS from the start on port 465, STARTTLS on other ports.
+EMAIL_USE_SSL = EMAIL_PORT == 465
+EMAIL_USE_TLS = not EMAIL_USE_SSL
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL") or "Tilqor <no-reply@localhost>"
+if DEBUG and not EMAIL_HOST:
+    # Local development only: in production the console would put reset links into the logs.
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+if EMAIL_HOST and not DEBUG and not (env("FRONTEND_URL") and env("DEFAULT_FROM_EMAIL")):
+    raise RuntimeError("EMAIL_HOST also needs FRONTEND_URL and DEFAULT_FROM_EMAIL.")
 
 # Tasks and contributions (FR-03, FR-07).
 CONTRIBUTION_MAX_LENGTH_TRANSLATION = 1000

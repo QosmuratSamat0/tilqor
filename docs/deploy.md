@@ -76,7 +76,7 @@ Rollback: `~/tilqor/deploy/deploy.sh <older-sha>` on the server (tags are listed
 
 ### Request limits
 
-The API limits sign-in, registration and submissions (NFR-03, risk R-05). Over the limit it answers
+The API limits sign-in, registration, password reset and submissions (NFR-03, risk R-05). Over the limit it answers
 `429` with the code `throttled` and a `Retry-After` header. The defaults work without any setting;
 to change one, add it to `~/tilqor/.env` and recreate the backend container (`restart` does not
 read `.env` again):
@@ -90,6 +90,8 @@ cd ~/tilqor && docker compose -f docker-compose.prod.yml up -d backend
 | `RATE_LIMIT_LOGIN` | `10/15m` | failed sign-ins per username and IP address |
 | `RATE_LIMIT_LOGIN_IP` | `100/1h` | failed sign-ins per IP address |
 | `RATE_LIMIT_REGISTER` | `20/1h` | registrations with valid data per IP address |
+| `RATE_LIMIT_PASSWORD_RESET` | `5/1h` | password reset requests per email |
+| `RATE_LIMIT_PASSWORD_RESET_IP` | `20/1h` | password reset requests per IP address |
 | `RATE_LIMIT_SUBMISSION` | `60/1h` | translations, terms and new versions per user, including refused ones |
 | `RATE_LIMIT_REVIEW` | `120/1h` | reviews per user, including refused ones |
 
@@ -101,6 +103,45 @@ The client address comes from the last `X-Forwarded-For` value, which Caddy writ
 another proxy (for example, Cloudflare) in front of Caddy without changing how the client address
 reaches the backend: the last value would be the proxy's address, shared by all users. Setting
 `trusted_proxies` in the Caddyfile is not enough, because Caddy then appends the proxy's address.
+
+### Email (password reset)
+
+The backend sends the «Забыли пароль?» link through an SMTP provider. Until the steps below are done,
+the page answers as usual, but no email is sent and the backend log shows
+`Password reset email was not sent`.
+
+1. Choose an SMTP provider and add `tilqor.samatk.me` as a sender domain. Check that its free plan
+   allows a custom domain. Turn off click tracking: it rewrites the link and sends it to the provider's server.
+2. At the `samatk.me` DNS, add the SPF, DKIM and return-path records that the provider shows, and a
+   DMARC record: `TXT _dmarc.tilqor` = `v=DMARC1; p=none`. `tilqor` already has a `CNAME` to GitHub Pages,
+   and a name with a `CNAME` cannot have other records. If the provider needs a record on `tilqor` itself,
+   use another sender domain, for example `mail.tilqor.samatk.me`.
+3. Add to `~/tilqor/.env` on the server (never to the repository):
+
+   ```dotenv
+   FRONTEND_URL=https://tilqor.samatk.me
+   EMAIL_HOST=<SMTP host>
+   EMAIL_PORT=587
+   EMAIL_HOST_USER=<SMTP user>
+   EMAIL_HOST_PASSWORD=<SMTP password or API key>
+   DEFAULT_FROM_EMAIL=Tilqor <no-reply@tilqor.samatk.me>
+   ```
+
+   Port 465 uses TLS from the start, other ports use STARTTLS. With `EMAIL_HOST` set, the backend does
+   not start without `FRONTEND_URL` and `DEFAULT_FROM_EMAIL`. If the password contains `$`, put it in
+   single quotes, or docker compose changes it.
+4. Recreate the backend container and send a test email:
+
+   ```bash
+   cd ~/tilqor && docker compose -f docker-compose.prod.yml up -d backend
+   docker compose -f docker-compose.prod.yml exec backend python manage.py sendtestemail <your-address>
+   ```
+
+5. On `https://tilqor.samatk.me/forgot-password`, request a link for a real account, set a new password
+   and sign in with it. Check that the link does not work a second time.
+
+The email is sent after the answer, in the backend process, and is not repeated after an error: the user
+requests a new link.
 
 ## 4. Backups
 ```bash
