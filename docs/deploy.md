@@ -87,8 +87,8 @@ cd ~/tilqor && docker compose -f docker-compose.prod.yml up -d backend
 
 | Variable | Default | Counts |
 |---|---|---|
-| `RATE_LIMIT_LOGIN` | `10/15m` | failed sign-ins per username and IP address |
-| `RATE_LIMIT_LOGIN_IP` | `100/1h` | failed sign-ins per IP address |
+| `RATE_LIMIT_LOGIN` | `10/15m` | failed sign-ins per username and IP address, on the site and in `/admin/` together |
+| `RATE_LIMIT_LOGIN_IP` | `100/1h` | failed sign-ins per IP address, on the site and in `/admin/` together |
 | `RATE_LIMIT_REGISTER` | `20/1h` | registrations with valid data per IP address |
 | `RATE_LIMIT_PASSWORD_RESET` | `5/1h` | password reset requests per email |
 | `RATE_LIMIT_PASSWORD_RESET_IP` | `20/1h` | password reset requests per IP address |

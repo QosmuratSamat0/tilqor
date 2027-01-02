@@ -46,6 +46,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description Require a CSRF token from anonymous users too; DRF checks only signed-in users (NFR-03). */
         post: operations["auth_login_create"];
         delete?: never;
         options?: never;
@@ -128,6 +129,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description Require a CSRF token from anonymous users too; DRF checks only signed-in users (NFR-03). */
         post: operations["auth_register_create"];
         delete?: never;
         options?: never;
@@ -968,6 +970,14 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -1148,6 +1158,14 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FieldErrors"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
                 };
             };
             429: {
