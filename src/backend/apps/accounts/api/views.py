@@ -16,6 +16,7 @@ from apps.accounts.api.serializers import (
     PasswordResetRequestSerializer,
     RegisterSerializer,
 )
+from apps.accounts.login_limits import login_limit, login_limits
 from apps.accounts.password_reset import (
     InvalidResetLink,
     request_password_reset,
@@ -31,11 +32,6 @@ from common.serializers import (
 )
 
 
-def login_limit(request, username: str) -> tuple[str, str]:
-    # The case of a username must not give extra attempts.
-    return ("login", f"{client_ip(request)}|{username.casefold()}")
-
-
 @method_decorator(ensure_csrf_cookie, name="get")
 class CsrfView(APIView):
     """Sets the CSRF cookie that the frontend sends back on state-changing requests."""
@@ -47,7 +43,7 @@ class CsrfView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-class RegisterView(APIView):
+class RegisterView(CsrfProtectedMixin, APIView):
     permission_classes = [AllowAny]
 
     @extend_schema(
@@ -56,6 +52,7 @@ class RegisterView(APIView):
         responses={
             201: CurrentUserSerializer,
             400: FieldErrorsSerializer,
+            403: DetailErrorSerializer,
             429: DetailErrorSerializer,
         },
     )
@@ -69,7 +66,7 @@ class RegisterView(APIView):
         return Response(CurrentUserSerializer(user).data, status=status.HTTP_201_CREATED)
 
 
-class LoginView(APIView):
+class LoginView(CsrfProtectedMixin, APIView):
     permission_classes = [AllowAny]
 
     @extend_schema(
@@ -78,16 +75,14 @@ class LoginView(APIView):
         responses={
             200: CurrentUserSerializer,
             400: AnyErrorSerializer,
+            403: DetailErrorSerializer,
             429: DetailErrorSerializer,
         },
     )
     def post(self, request):
         serializer = LoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        limits = (
-            login_limit(request, serializer.validated_data["username"]),
-            ("login_ip", client_ip(request)),
-        )
+        limits = login_limits(request, serializer.validated_data["username"])
         # Counted before the password check, so parallel requests cannot exceed the limit.
         consume(*limits)
         user = authenticate(request, **serializer.validated_data)
