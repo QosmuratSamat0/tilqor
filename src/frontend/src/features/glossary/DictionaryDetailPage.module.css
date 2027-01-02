@@ -1,0 +1,147 @@
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-bottom: var(--space-3);
+  font-weight: 600;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2rem, 5vw, 4rem);
+  padding: clamp(1.625rem, 4vw, 3.25rem);
+  border-radius: var(--radius-lg);
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-8);
+}
+
+.source {
+  min-width: 0;
+}
+
+.domain {
+  margin-bottom: var(--space-3);
+  font-weight: 600;
+}
+
+.termRu {
+  margin-bottom: 0;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  line-height: 1.15;
+  overflow-wrap: break-word;
+}
+
+/* The meaning label keeps the colour of the panel. */
+.termRu span {
+  color: inherit;
+}
+
+.definition {
+  max-width: 56ch;
+  margin: var(--space-3) 0 0;
+}
+
+.motif {
+  flex: none;
+  width: clamp(4.5rem, 12vw, 9rem);
+}
+
+.label {
+  margin-bottom: var(--space-2);
+  font-family: inherit;
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.accepted {
+  margin-bottom: var(--space-5);
+}
+
+.author {
+  margin: var(--space-2) 0 0;
+}
+
+.waiting {
+  margin: 0;
+  font-weight: 600;
+}
+
+.note {
+  max-width: 64ch;
+  margin: var(--space-4) 0 0;
+}
+
+.section {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.sectionTitle {
+  margin-bottom: var(--space-3);
+  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+  letter-spacing: -0.015em;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.variant {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-6);
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.variant:last-child {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.variantKk {
+  min-width: 0;
+  font-family: var(--font-head);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  overflow-wrap: break-word;
+}
+
+.meta {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
+
+.tasks {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 var(--space-5);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tasks:hover {
+  background-color: var(--color-surface-subtle);
+  color: var(--color-text);
+}

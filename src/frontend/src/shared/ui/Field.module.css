@@ -49,3 +49,57 @@
   font-weight: 500;
 }
 
+
+/* Browsers paint saved logins yellow or blue; an inset shadow is the only way over it. */
+.input:autofill,
+.input:autofill:hover,
+.input:autofill:focus {
+  -webkit-text-fill-color: var(--color-text);
+  caret-color: var(--color-text);
+  box-shadow: inset 0 0 0 100vmax var(--color-surface);
+  /* Older Firefox tints with a filter. */
+  filter: none;
+}
+
+.passwordBox {
+  position: relative;
+}
+
+.passwordBox .input {
+  padding-right: 3.25rem;
+}
+
+/* Edge has its own eye button. */
+.passwordBox .input::-ms-reveal {
+  display: none;
+}
+
+.reveal {
+  position: absolute;
+  top: 50%;
+  right: var(--space-1);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.reveal:hover {
+  color: var(--color-text);
+}
+
+.reveal svg {
+  width: 1.375rem;
+  height: 1.375rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

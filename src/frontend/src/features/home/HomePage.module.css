@@ -1,123 +1,33 @@
-.hero {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-6);
-  box-shadow: var(--shadow-sm);
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
-  gap: var(--space-6);
-  align-items: center;
+.search {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding-top: clamp(1.5rem, 9vh, 6rem);
+  text-align: center;
 }
 
-.heroTitle {
-  font-size: var(--text-2xl);
-  margin-bottom: var(--space-2);
+.title {
+  margin-bottom: var(--space-3);
+  font-size: clamp(1.875rem, 5vw, 3rem);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
-.heroSubtitle {
-  font-size: var(--text-base);
+.subtitle {
+  margin-bottom: var(--space-8);
   color: var(--color-text-muted);
-  margin-bottom: var(--space-4);
-}
-
-.ctaGroup {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
-.ctaLink {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-2) var(--space-4);
-  min-height: 2.5rem;
-  border-radius: var(--radius-md);
-  font-weight: 600;
-  font-size: var(--text-sm);
-  text-decoration: none;
-}
-
-.ctaPrimary {
-  background-color: var(--color-primary);
-  color: var(--color-text-inverse);
-}
-
-.ctaPrimary:hover {
-  background-color: var(--color-primary-hover);
-  color: var(--color-text-inverse);
-}
-
-.ctaSecondary {
-  background-color: var(--color-surface);
-  color: var(--color-text);
-  border: 1px solid var(--color-border-strong);
-}
-
-.ctaSecondary:hover {
-  background-color: var(--color-surface-subtle);
-}
-
-.goalCard {
-  background-color: var(--color-surface-subtle);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.goalTitle {
   font-size: var(--text-lg);
-  font-weight: 700;
-  margin: 0;
+  text-wrap: balance;
 }
 
-.section {
-  margin-top: var(--space-8);
+.count {
+  margin-bottom: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-align: left;
 }
 
-.sectionTitle {
-  font-size: var(--text-xl);
-  margin-bottom: var(--space-4);
-}
-
-.domainsGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: var(--space-4);
-}
-
-.domainCard {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  text-decoration: none;
-  color: var(--color-text);
-  box-shadow: var(--shadow-sm);
-  transition: border-color 0.15s ease, transform 0.15s ease;
-}
-
-.domainCard:hover {
-  border-color: var(--color-link);
-}
-
-.domainName {
-  font-size: var(--text-base);
-  font-weight: 700;
-  color: var(--color-text);
-}
-
-.domainAction {
-  font-size: var(--text-xs);
+.allResults {
+  display: inline-block;
+  margin-top: var(--space-4);
   font-weight: 600;
-  color: var(--color-link);
 }
-

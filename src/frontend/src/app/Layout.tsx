@@ -8,6 +8,7 @@ import { canReview } from "../features/auth/roles";
 import { countToEdit, formatQueueCount } from "../features/today/dailyProgress";
 import { useOwnContributions, useReviewQueue } from "../features/today/queries";
 import { CompactLanguageSwitch } from "./LanguageSwitch";
+import { CompactThemeSwitch } from "./ThemeSwitch";
 import { ProfileDialog } from "./ProfileDialog";
 import styles from "./Layout.module.css";
 
@@ -61,11 +62,12 @@ function VisitorControls() {
   const { t } = useTranslation();
   return (
     <div className={styles.visitor}>
+      <CompactThemeSwitch />
       <CompactLanguageSwitch />
       <Link to="/login" className={styles.authLink}>
         {t("nav.login")}
       </Link>
-      <Link to="/register" className={styles.authLink}>
+      <Link to="/register" className={styles.registerLink}>
         {t("nav.register")}
       </Link>
     </div>
@@ -92,10 +94,15 @@ export function Layout() {
   );
 
   return (
-    <div className={styles.shell}>
+    <div className={`${styles.shell} ${user ? "" : styles.shellVisitor}`.trim()}>
       <ScrollRestoration />
-      <header className={`${styles.top} ${user ? "" : styles.topVisitor}`.trim()}>
+      <header className={styles.top}>
         <Logo />
+        {user || isLoading ? null : (
+          <NavLink to="/dictionary" className={`${styles.authLink} ${styles.topNav}`}>
+            {t("nav.dictionary")}
+          </NavLink>
+        )}
         {user ? (
           <button
             type="button"
@@ -111,39 +118,31 @@ export function Layout() {
         )}
       </header>
 
-      <div className={styles.side}>
-        <div className={styles.sideLogo}>
-          <Logo />
-        </div>
-        <nav className={styles.nav} aria-label={t("nav.label")}>
-          {isLoading ? null : (
-            <MenuItem
-              to="/"
-              icon="home"
-              label={user ? t("nav.today") : t("nav.home")}
-            />
-          )}
-          <MenuItem to="/tasks" icon="tasks" label={t("nav.tasks")} />
-          {canReview(user) ? (
-            <MenuItem
-              to="/review"
-              icon="review"
-              label={t("nav.review")}
-              counter={toReview > 0 ? formatQueueCount(toReview) : null}
-            />
-          ) : null}
-          <MenuItem to="/dictionary" icon="dictionary" label={t("nav.dictionary")} />
-          {user ? (
+      {user ? (
+        <div className={styles.side}>
+          <div className={styles.sideLogo}>
+            <Logo />
+          </div>
+          <nav className={styles.nav} aria-label={t("nav.label")}>
+            <MenuItem to="/" icon="home" label={t("nav.today")} />
+            <MenuItem to="/tasks" icon="tasks" label={t("nav.tasks")} />
+            {canReview(user) ? (
+              <MenuItem
+                to="/review"
+                icon="review"
+                label={t("nav.review")}
+                counter={toReview > 0 ? formatQueueCount(toReview) : null}
+              />
+            ) : null}
+            <MenuItem to="/dictionary" icon="dictionary" label={t("nav.dictionary")} />
             <MenuItem
               to="/my"
               icon="my"
               label={t("nav.my")}
               counter={toEdit > 0 ? String(toEdit) : null}
             />
-          ) : null}
-        </nav>
-        <div className={styles.sideFooter}>
-          {user ? (
+          </nav>
+          <div className={styles.sideFooter}>
             <button
               type="button"
               className={styles.profile}
@@ -156,11 +155,9 @@ export function Layout() {
                 <small>{t(`roles.${user.role}`)}</small>
               </span>
             </button>
-          ) : isLoading ? null : (
-            <VisitorControls />
-          )}
+          </div>
         </div>
-      </div>
+      ) : null}
 
       <div className={styles.content}>
         <AcceptTermsBanner />

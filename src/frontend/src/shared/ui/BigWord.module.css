@@ -1,0 +1,13 @@
+.box {
+  container-type: inline-size;
+}
+
+.word {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: min(clamp(2.5rem, 6vw, 5rem), calc(100cqi / (var(--longest) * 0.64)));
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  overflow-wrap: break-word;
+}

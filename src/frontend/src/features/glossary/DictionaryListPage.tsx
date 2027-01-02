@@ -1,32 +1,33 @@
-import { useState, type FormEvent } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { Link, useSearchParams } from "react-router-dom";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { api } from "../../shared/api/client";
+import { api, type DomainEnum } from "../../shared/api/client";
 import { apiUrl } from "../../shared/api/apiUrl";
 import { queryKeys } from "../../shared/api/queryKeys";
 import {
   Button,
+  ChipGroup,
   EmptyState,
   ErrorMessage,
-  Field,
   Pagination,
-  Select,
-  TermLabel,
 } from "../../shared/ui";
-import styles from "./DictionaryPages.module.css";
+import { useAuth } from "../auth/AuthContext";
+import { TermList } from "./TermList";
+import { TermSearch } from "./TermSearch";
+import styles from "./DictionaryListPage.module.css";
+
+const DOMAINS: DomainEnum[] = ["it", "medicine", "engineering", "everyday"];
 
 export function DictionaryListPage() {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const q = searchParams.get("q") || "";
   const domain = searchParams.get("domain") || "";
   const page = Math.max(1, Number(searchParams.get("page") || "1") || 1);
 
-  const [searchInput, setSearchInput] = useState(q);
-
-  const { data, isLoading, isError, error, refetch } = useQuery({
+  const { data, isLoading, isError, isPlaceholderData, error, refetch } = useQuery({
     queryKey: queryKeys.dictionary.list({
       q: q || undefined,
       domain: domain || undefined,
@@ -38,13 +39,13 @@ export function DictionaryListPage() {
         domain: domain || undefined,
         page,
       }),
+    placeholderData: keepPreviousData,
   });
 
-  function handleSearchSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function handleSearch(nextQ: string) {
     const next = new URLSearchParams(searchParams);
-    if (searchInput.trim()) {
-      next.set("q", searchInput.trim());
+    if (nextQ) {
+      next.set("q", nextQ);
     } else {
       next.delete("q");
     }
@@ -73,14 +74,6 @@ export function DictionaryListPage() {
     setSearchParams(next);
   }
 
-  const domainOptions = [
-    { value: "", label: t("domains.all") },
-    { value: "it", label: t("domains.it") },
-    { value: "medicine", label: t("domains.medicine") },
-    { value: "engineering", label: t("domains.engineering") },
-    { value: "everyday", label: t("domains.everyday") },
-  ];
-
   return (
     <div>
       <header className={styles.header}>
@@ -88,40 +81,34 @@ export function DictionaryListPage() {
           <h1 className={styles.title}>{t("dictionary.title")}</h1>
           <p className={styles.subtitle}>{t("dictionary.subtitle")}</p>
         </div>
-        <div className={styles.exports}>
-          <a href={apiUrl("/api/exports/dataset.csv")} className={styles.exportLink}>
-            {t("dictionary.exportCsv")}
-          </a>
-          <a href={apiUrl("/api/exports/dataset.json")} className={styles.exportLink}>
-            {t("dictionary.exportJson")}
-          </a>
-        </div>
+        {user ? (
+          <div className={styles.exports}>
+            <a href={apiUrl("/api/exports/dataset.csv")}>
+              {t("dictionary.exportCsv")}
+            </a>
+            <a href={apiUrl("/api/exports/dataset.json")}>
+              {t("dictionary.exportJson")}
+            </a>
+          </div>
+        ) : null}
       </header>
 
-      <form
-        className={styles.searchBar}
-        onSubmit={handleSearchSubmit}
-        role="search"
-      >
-        <Field
-          label={t("dictionary.searchLabel")}
-          placeholder={t("dictionary.searchPlaceholder")}
-          name="q"
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-        />
-        <Select
+      <TermSearch q={q} onSearch={handleSearch} />
+      <div className={styles.topics}>
+        <ChipGroup
           label={t("tasks.filterDomainLabel")}
+          options={["", ...DOMAINS].map((value) => ({
+            value,
+            label: value ? t(`domains.${value}`) : t("dictionary.allTopics"),
+          }))}
           value={domain}
-          options={domainOptions}
-          onChange={(e) => handleDomainChange(e.target.value)}
+          onChange={handleDomainChange}
         />
-        <div className={styles.searchButtonWrap}>
-          <Button type="submit" variant="primary">
-            {t("dictionary.searchButton")}
-          </Button>
-        </div>
-      </form>
+      </div>
+
+      <p role="status" className={styles.count}>
+        {data && !isPlaceholderData ? t("home.searchCount", { total: data.count }) : null}
+      </p>
 
       {isLoading ? <p role="status">{t("app.loading")}</p> : null}
 
@@ -141,80 +128,17 @@ export function DictionaryListPage() {
           <EmptyState
             title={t("dictionary.emptyTitle")}
             description={t("dictionary.emptyDescription")}
+            action={
+              q || domain ? (
+                <Button variant="secondary" onClick={() => setSearchParams({})}>
+                  {t("dictionary.reset")}
+                </Button>
+              ) : null
+            }
           />
         ) : (
-          <>
-            <ul className={styles.termList}>
-              {data.results.map((term) => (
-                <li key={term.id} className={styles.termCard}>
-                  <div className={styles.cardTop}>
-                    <span className={styles.domainBadge}>
-                      {t(`domains.${term.domain}`, {
-                        defaultValue: term.domain,
-                      })}
-                    </span>
-                    <Link to={`/dictionary/${term.id}`}>
-                      {t("dictionary.openTermCard")} →
-                    </Link>
-                  </div>
-
-                  <h2 className={styles.termRu}>
-                    <TermLabel text={term.text_ru} meaning={term.meaning} />
-                  </h2>
-                  {term.definition ? (
-                    <p className={styles.definition}>{term.definition}</p>
-                  ) : null}
-
-                  <div className={styles.recommendedBox}>
-                    <div className={styles.sectionLabel}>
-                      {t("dictionary.recommendedLabel")}
-                    </div>
-                    {term.recommended ? (
-                      <>
-                        <div className={styles.recommendedKk}>
-                          {term.recommended.text_kk}
-                        </div>
-                        {term.recommended.reason ? (
-                          <div className={styles.reasonText}>
-                            <strong>{t("dictionary.reasonLabel")}</strong>{" "}
-                            {term.recommended.reason}
-                          </div>
-                        ) : null}
-                        <div className={styles.authorMeta}>
-                          {t("dictionary.authorLabel", {
-                            name: term.recommended.public_name,
-                          })}
-                        </div>
-                      </>
-                    ) : (
-                      <div>{t("dictionary.noRecommended")}</div>
-                    )}
-                  </div>
-
-                  {term.alternatives.length > 0 ? (
-                    <div className={styles.alternativesSection}>
-                      <div className={styles.sectionLabel}>
-                        {t("dictionary.alternativesLabel")}
-                      </div>
-                      <ul className={styles.variantList}>
-                        {term.alternatives.map((alt) => (
-                          <li key={alt.id} className={styles.variantItem}>
-                            <span className={styles.variantKk}>
-                              {alt.text_kk}
-                            </span>
-                            <span className={styles.authorMeta}>
-                              {t("dictionary.authorLabel", {
-                                name: alt.public_name,
-                              })}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
+          <div className={styles.results} aria-busy={isPlaceholderData}>
+            <TermList terms={data.results} />
             <Pagination
               page={page}
               hasNext={Boolean(data.next)}
@@ -222,7 +146,7 @@ export function DictionaryListPage() {
               totalCount={data.count}
               onPageChange={handlePageChange}
             />
-          </>
+          </div>
         )
       ) : null}
     </div>

@@ -41,7 +41,12 @@ describe("password reset (TIL-39)", () => {
     const request = vi.spyOn(api.auth, "requestPasswordReset").mockResolvedValue(undefined);
     renderApp("/login");
 
-    screen.getByLabelText(/^Пароль/).focus();
+    const password = screen.getByLabelText(/^Пароль/);
+    password.focus();
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Показать символы" })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(password).toHaveAttribute("type", "text");
     await user.tab();
     expect(screen.getByRole("link", { name: "Забыли пароль?" })).toHaveFocus();
     await user.keyboard("{Enter}");

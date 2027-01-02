@@ -1,0 +1,50 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-8);
+  margin-block: clamp(0.5rem, 3vw, 2.5rem) var(--space-6);
+}
+
+.title {
+  margin-bottom: var(--space-2);
+  font-size: clamp(1.875rem, 4.6vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.subtitle {
+  max-width: 56ch;
+  margin-bottom: 0;
+  color: var(--color-text-muted);
+}
+
+.exports {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.count {
+  min-height: 1.5em;
+  margin: var(--space-6) 0 var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* The former results stay in place while the next ones load. */
+.results[aria-busy="true"] {
+  opacity: 0.5;
+  transition: opacity 0.2s 0.15s;
+}
+
+@media (max-width: 700px) {
+  .topics button {
+    padding-inline: 0.875rem;
+    font-size: var(--text-sm);
+  }
+}
