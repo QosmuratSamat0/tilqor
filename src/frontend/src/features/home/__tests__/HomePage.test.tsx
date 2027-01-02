@@ -50,6 +50,18 @@ describe("HomePage", () => {
     );
   });
 
+  it("keeps the keyboard focus on the search after a word is submitted", async () => {
+    mockSearch(1, [term]);
+    renderHome();
+    await userEvent.type(screen.getByRole("searchbox"), "база{Enter}");
+    expect(await screen.findByText("дерекқор", { selector: "p" })).toBeInTheDocument();
+    expect(screen.getByRole("searchbox")).toHaveFocus();
+
+    await userEvent.type(screen.getByRole("searchbox"), " данных");
+    await userEvent.click(screen.getByRole("button", { name: "Найти" }));
+    expect(screen.getByRole("button", { name: "Найти" })).toHaveFocus();
+  });
+
   it("opens with the query from the address and links to all results", async () => {
     mockSearch(
       8,

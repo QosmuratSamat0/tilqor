@@ -63,6 +63,11 @@
   color: var(--color-ink);
 }
 
+/* The form is white here in both themes, so a white outline would not show. */
+.centre form button {
+  --color-focus: #0b7c84;
+}
+
 .centre input::placeholder {
   color: #6f4c5e;
 }
@@ -244,6 +249,7 @@
 }
 
 .band:focus-visible {
+  outline-color: currentColor;
   outline-offset: -4px;
 }
 

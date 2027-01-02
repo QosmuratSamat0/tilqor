@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -67,14 +68,28 @@ export function HomePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const q = (searchParams.get("q") ?? "").trim();
 
+  // The carpet and the results are different pages to React: the search is built anew,
+  // so the focus returns to the same control after a search.
+  const searched = useRef<"input" | "button" | null>(null);
+  useEffect(() => {
+    if (!searched.current) return;
+    document
+      .querySelector<HTMLElement>(`form[role="search"] ${searched.current}`)
+      ?.focus({ preventScroll: true });
+    searched.current = null;
+  }, [q]);
+
+  function handleSearch(next: string) {
+    if (next === q) return;
+    searched.current = document.activeElement?.tagName === "BUTTON" ? "button" : "input";
+    setSearchParams(next ? { q: next } : {});
+  }
+
   const search = (
     <>
       <h1 className={styles.title}>{t("home.searchTitle")}</h1>
       <p className={styles.subtitle}>{t("home.searchSubtitle")}</p>
-      <TermSearch
-        q={q}
-        onSearch={(next) => setSearchParams(next ? { q: next } : {})}
-      />
+      <TermSearch q={q} onSearch={handleSearch} />
     </>
   );
 
