@@ -2,7 +2,7 @@
 @import "@fontsource-variable/rubik/index.css";
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   /* Brand colours, the same in light and dark mode */
   --color-primary: #c3123a;
@@ -87,45 +87,46 @@
   --bottom-nav-height: 64px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #1c0a15;
-    --color-surface: #1c0a15;
-    --color-surface-subtle: #2d1423;
-    --color-border: #4c2a3c;
-    --color-border-strong: #a07488;
-    --color-deep: #3a1229;
+/* index.html sets data-theme from the saved choice or the device */
+:root[data-theme="dark"] {
+  color-scheme: dark;
 
-    --color-text: #fdeff3;
-    --color-text-muted: #cfa9ba;
-    --color-link: #ff9db0;
-    --color-link-hover: #ffc4cf;
-    --color-primary-subtle: #47162a;
+  --color-bg: #1c0a15;
+  --color-surface: #1c0a15;
+  --color-surface-subtle: #2d1423;
+  --color-border: #4c2a3c;
+  --color-border-strong: #a07488;
+  --color-deep: #3a1229;
 
-    --color-accent: #7fe3e8;
-    --color-accent-subtle: #123338;
+  --color-text: #fdeff3;
+  --color-text-muted: #cfa9ba;
+  --color-link: #ff9db0;
+  --color-link-hover: #ffc4cf;
+  --color-primary-subtle: #47162a;
 
-    --color-success: #7fe3e8;
-    --color-success-bg: #123338;
-    --color-success-border: #1c8088;
+  --color-accent: #7fe3e8;
+  --color-accent-subtle: #123338;
 
-    --color-warning: #ffd0d9;
-    --color-warning-bg: #5b1029;
-    --color-warning-border: #a33a57;
+  --color-success: #7fe3e8;
+  --color-success-bg: #123338;
+  --color-success-border: #1c8088;
 
-    --color-danger: #ff9db0;
-    --color-danger-bg: #3d0d1e;
-    --color-danger-border: #a33a57;
+  --color-warning: #ffd0d9;
+  --color-warning-bg: #5b1029;
+  --color-warning-border: #a33a57;
 
-    --color-info: #cfa9ba;
-    --color-info-bg: #2d1423;
-    --color-info-border: #4c2a3c;
+  --color-danger: #ff9db0;
+  --color-danger-bg: #3d0d1e;
+  --color-danger-border: #a33a57;
 
-    --color-focus: #1cc3cc;
+  --color-info: #cfa9ba;
+  --color-info-bg: #2d1423;
+  --color-info-border: #4c2a3c;
 
-    --shadow-sm: none;
-    --shadow-md: none;
-  }
+  --color-focus: #1cc3cc;
+
+  --shadow-sm: none;
+  --shadow-md: none;
 }
 
 *,

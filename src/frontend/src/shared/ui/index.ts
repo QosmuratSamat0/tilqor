@@ -10,3 +10,4 @@ export { TermLabel } from "./TermLabel";
 export { ChipGroup } from "./ChipGroup";
 export { Ornament, ORNAMENT_PARTS } from "./Ornament";
 export { DomainMotif, Motif, domainColorClass } from "./Motif";
+export { BigWord } from "./BigWord";

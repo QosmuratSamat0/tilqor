@@ -3,119 +3,76 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { api } from "../../shared/api/client";
 import { queryKeys } from "../../shared/api/queryKeys";
-import { Button, ErrorMessage, TermLabel } from "../../shared/ui";
+import { BigWord, DomainMotif, TermLabel, domainColorClass } from "../../shared/ui";
 import styles from "./DailyShowcase.module.css";
 
+const TOP_WORDS = 5;
+
+/** The living part of the visitors' page; it is left out when there is nothing to show. */
 export function DailyShowcase() {
   const { t } = useTranslation();
-  const { data, isLoading, isError, error, refetch } = useQuery({
+  const { data } = useQuery({
     queryKey: queryKeys.catalogue.today(),
     queryFn: () => api.catalogue.today(),
   });
 
-  if (isLoading) {
-    return <p role="status">{t("app.loading")}</p>;
-  }
-
-  if (isError || !data) {
-    return (
-      <div>
-        <ErrorMessage>
-          {error instanceof Error ? error.message : t("app.errorGeneric")}
-        </ErrorMessage>
-        <Button variant="secondary" size="small" onClick={() => void refetch()}>
-          {t("app.retry")}
-        </Button>
-      </div>
-    );
-  }
-
-  const { word_of_the_day: wotd, top_words: topWords, connector_hints: hints } = data;
+  const wotd = data?.word_of_the_day;
+  const topWords = data?.top_words.slice(0, TOP_WORDS) ?? [];
+  if (!wotd && topWords.length === 0) return null;
 
   return (
-    <div className={styles.grid}>
-      <article className={styles.card}>
-        <h2 className={styles.cardTitle}>{t("home.wordOfTheDayTitle")}</h2>
-        {wotd ? (
-          <>
-            <span className={styles.domainTag}>
-              {t(`domains.${wotd.domain}`, { defaultValue: wotd.domain })}
-            </span>
-            <div className={styles.termPair}>
-              <span className={styles.termKk}>{wotd.text_kk}</span>
-              <span className={styles.termRu}>
-                <TermLabel text={wotd.text_ru} meaning={wotd.meaning} />
-              </span>
-            </div>
+    <section className={styles.daily}>
+      {wotd ? (
+        <Link
+          to={`/dictionary/${wotd.term_id}`}
+          className={`${styles.word} ${domainColorClass(wotd.domain)}`}
+        >
+          <div className={styles.wordTop}>
+            <h2 className={styles.label}>{t("home.wordOfTheDayTitle")}</h2>
+            <DomainMotif domain={wotd.domain} className={styles.wordMotif} />
+          </div>
+          <div className={styles.wordBody}>
+            <BigWord text={wotd.text_kk} />
+            <p className={styles.wordRu} lang="ru">
+              <TermLabel text={wotd.text_ru} meaning={wotd.meaning} />
+            </p>
             {wotd.definition ? (
-              <p className={styles.definition}>{wotd.definition}</p>
+              <p className={styles.definition} lang="ru">
+                {wotd.definition}
+              </p>
             ) : null}
-            <span className={styles.meta}>
+            <p className={styles.author}>
               {t("home.wordOfTheDayAuthor", { author: wotd.public_name })}
-            </span>
-            <div>
-              <Link to={`/dictionary/${wotd.term_id}`}>
-                {t("home.openTermDetail")}
-              </Link>
-            </div>
-          </>
-        ) : (
-          <p className={styles.definition}>{t("home.wordOfTheDayEmpty")}</p>
-        )}
-      </article>
+            </p>
+          </div>
+        </Link>
+      ) : null}
 
-      <article className={styles.card}>
-        <h2 className={styles.cardTitle}>{t("home.topWordsTitle")}</h2>
-        {topWords.length > 0 ? (
-          <ul className={styles.list}>
+      {topWords.length > 0 ? (
+        <div className={styles.top}>
+          <h2 className={styles.topTitle}>{t("home.topWordsTitle")}</h2>
+          <ol className={styles.list}>
             {topWords.map((item) => (
-              <li key={item.id} className={styles.listItem}>
-                <div className={styles.listHeader}>
-                  <Link to={`/dictionary/${item.term_id}`}>
-                    {item.text_kk} —{" "}
-                    <TermLabel text={item.text_ru} meaning={item.meaning} />
-                  </Link>
-                  <span className={styles.meta}>
-                    {t("home.topWordVotes", { count: item.preference_count })}
+              <li key={item.id}>
+                <Link to={`/dictionary/${item.term_id}`} className={styles.row}>
+                  <span className={`${styles.rowMotif} ${domainColorClass(item.domain)}`}>
+                    <DomainMotif domain={item.domain} />
                   </span>
-                </div>
-                <span className={styles.meta}>
-                  {t(`domains.${item.domain}`, { defaultValue: item.domain })} ·{" "}
-                  {item.public_name}
-                </span>
+                  <span className={styles.rowText}>
+                    <strong className={styles.rowKk} lang="kk">
+                      {item.text_kk}
+                    </strong>
+                    <span className={styles.rowRu} lang="ru">
+                      <TermLabel text={item.text_ru} meaning={item.meaning} />
+                    </span>
+                  </span>
+                  <span className={styles.rowAuthor}>{item.public_name}</span>
+                </Link>
               </li>
             ))}
-          </ul>
-        ) : (
-          <p className={styles.definition}>{t("home.topWordsEmpty")}</p>
-        )}
-      </article>
-
-      <article className={styles.card}>
-        <h2 className={styles.cardTitle}>{t("home.connectorHintsTitle")}</h2>
-        {hints.length > 0 ? (
-          <ul className={styles.list}>
-            {hints.map((hint) => (
-              <li key={hint.id} className={styles.listItem}>
-                <div className={styles.listHeader}>
-                  <span>{hint.text_kk}</span>
-                  <span className={styles.meta}>{hint.text_ru}</span>
-                </div>
-                {hint.example_kk || hint.example_ru ? (
-                  <div className={styles.exampleBox}>
-                    <strong>{t("home.connectorExampleLabel")}</strong>{" "}
-                    {hint.example_kk}
-                    {hint.example_ru ? ` (${hint.example_ru})` : ""}
-                  </div>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className={styles.definition}>{t("home.connectorHintsEmpty")}</p>
-        )}
-      </article>
-    </div>
+          </ol>
+        </div>
+      ) : null}
+    </section>
   );
 }
-

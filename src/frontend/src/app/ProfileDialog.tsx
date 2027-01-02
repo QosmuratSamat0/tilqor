@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { CurrentUser } from "../shared/api/client";
 import { Button } from "../shared/ui";
 import { LanguageSwitch } from "./LanguageSwitch";
+import { ThemeSwitch } from "./ThemeSwitch";
 import styles from "./ProfileDialog.module.css";
 
 export interface ProfileDialogProps {
@@ -47,6 +48,10 @@ export function ProfileDialog({ user, onClose, onLogout }: ProfileDialogProps) {
         <div className={styles.language}>
           <strong>{t("app.languageLabel")}</strong>
           <LanguageSwitch />
+        </div>
+        <div className={styles.language}>
+          <strong>{t("app.themeLabel")}</strong>
+          <ThemeSwitch />
         </div>
         <div>
           <Button

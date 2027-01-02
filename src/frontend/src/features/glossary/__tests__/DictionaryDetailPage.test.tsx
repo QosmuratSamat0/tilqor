@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { Route, Routes } from "react-router-dom";
 import { api } from "../../../shared/api/client";
 import { renderWithProviders } from "../../../test/renderWithProviders";
 import { DictionaryDetailPage } from "../DictionaryDetailPage";
+import { DictionaryListPage } from "../DictionaryListPage";
 
 describe("DictionaryDetailPage", () => {
   beforeEach(() => {
@@ -28,6 +31,11 @@ describe("DictionaryDetailPage", () => {
     });
 
     expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("лук · овощ");
+    // Without a recommended variant the accepted one is the answer, shown once.
+    expect(screen.getByText("пияз")).toBeInTheDocument();
+    expect(
+      screen.getByText("Рекомендуемый вариант ещё выбирается сообществом")
+    ).toBeInTheDocument();
   });
 
   it("renders pending variants in a clearly separated section from accepted recommended and alternative variants", async () => {
@@ -105,5 +113,38 @@ describe("DictionaryDetailPage", () => {
     ).toBeInTheDocument();
     expect(within(pendingSection).getByText("На проверке")).toBeInTheDocument();
   });
-});
 
+  it("goes back to the same search and topic", async () => {
+    const term = {
+      id: 43,
+      text_ru: "лук",
+      meaning: "",
+      definition: "",
+      domain: "everyday" as const,
+      source: "",
+      recommended: null,
+      alternatives: [],
+    };
+    vi.spyOn(api.dictionary, "detail").mockResolvedValue({ ...term, pending: [] });
+    const list = vi.spyOn(api.dictionary, "list").mockResolvedValue({
+      count: 1,
+      next: null,
+      previous: null,
+      results: [term],
+    });
+    renderWithProviders(
+      <Routes>
+        <Route path="/dictionary" element={<DictionaryListPage />} />
+        <Route path="/dictionary/:id" element={<DictionaryDetailPage />} />
+      </Routes>,
+      { route: "/dictionary?q=лук&domain=everyday" }
+    );
+
+    await userEvent.click(await screen.findByRole("link", { name: "лук" }));
+    await screen.findByRole("heading", { level: 1, name: "лук" });
+    await userEvent.click(screen.getByRole("link", { name: /Назад к словарю/ }));
+
+    expect(await screen.findByRole("searchbox")).toHaveValue("лук");
+    expect(list).toHaveBeenLastCalledWith({ q: "лук", domain: "everyday", page: 1 });
+  });
+});

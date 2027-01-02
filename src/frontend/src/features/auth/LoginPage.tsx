@@ -5,6 +5,7 @@ import { ApiError, type FieldErrors } from "../../shared/api/client";
 import { errorFeedback } from "../../shared/i18n/feedback";
 import { Button, ErrorMessage, Field } from "../../shared/ui";
 import { useAuth } from "./AuthContext";
+import { AuthShell } from "./AuthShell";
 import styles from "./AuthPages.module.css";
 
 interface LocationState {
@@ -54,7 +55,7 @@ export function LoginPage() {
   }
 
   return (
-    <section className={styles.wrapper}>
+    <AuthShell>
       <h1 className={styles.title}>{t("auth.loginTitle")}</h1>
       <p className={styles.subtitle}>{t("auth.loginSubtitle")}</p>
 
@@ -99,9 +100,9 @@ export function LoginPage() {
 
       <div className={styles.switchPrompt}>
         {t("auth.noAccountPrompt")}{" "}
-        <Link to="/register">{t("auth.goToRegister")}</Link>
+        <Link to="/register" state={{ from: redirectTarget }}>{t("auth.goToRegister")}</Link>
       </div>
-    </section>
+    </AuthShell>
   );
 }
 

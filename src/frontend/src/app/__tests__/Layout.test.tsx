@@ -46,12 +46,15 @@ describe("Layout", () => {
 
   it("shows a visitor the home page, language, sign-in and registration", async () => {
     renderApp(null);
-    expect(labels()).toEqual(["Главная", "Задания", "Словарь"]);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Помогайте");
+    expect(screen.queryByRole("navigation", { name: "Разделы" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "Как это будет по-казахски?"
+    );
     expect(screen.getByRole("link", { name: "Войти" })).toHaveAttribute("href", "/login");
     expect(screen.getByRole("link", { name: "Регистрация" })).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Язык интерфейса" })).toBeInTheDocument();
-    expect(await screen.findByText("Топ терминов сообщества")).toBeInTheDocument();
+    await waitFor(() => expect(api.catalogue.today).toHaveBeenCalled());
+    expect(screen.queryByText("Топ терминов сообщества")).not.toBeInTheDocument();
     expect(api.contributions.me).not.toHaveBeenCalled();
     expect(api.reviews.queue).not.toHaveBeenCalled();
     expect(api.practice.today).not.toHaveBeenCalled();

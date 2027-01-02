@@ -1,10 +1,11 @@
 import { useId, useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ApiError, type FieldErrors } from "../../shared/api/client";
 import { errorFeedback } from "../../shared/i18n/feedback";
 import { Button, ErrorMessage, Field } from "../../shared/ui";
 import { useAuth } from "./AuthContext";
+import { AuthShell } from "./AuthShell";
 import styles from "./AuthPages.module.css";
 
 const TERMS_URL = "https://creativecommons.org/licenses/by-sa/4.0/";
@@ -13,6 +14,8 @@ export function RegisterPage() {
   const { t } = useTranslation();
   const { register } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTarget = (location.state as { from?: string } | null)?.from || "/";
   const termsId = useId();
   const termsErrorId = `${termsId}-error`;
 
@@ -49,7 +52,7 @@ export function RegisterPage() {
         display_name: displayName || undefined,
         accept_terms: acceptTerms,
       });
-      navigate("/", { replace: true });
+      navigate(redirectTarget, { replace: true });
     } catch (err) {
       if (err instanceof ApiError) {
         setFieldErrors(err.fieldErrors);
@@ -67,7 +70,7 @@ export function RegisterPage() {
   }
 
   return (
-    <section className={styles.wrapper}>
+    <AuthShell>
       <h1 className={styles.title}>{t("auth.registerTitle")}</h1>
       <p className={styles.subtitle}>{t("auth.registerSubtitle")}</p>
 
@@ -164,9 +167,9 @@ export function RegisterPage() {
 
       <div className={styles.switchPrompt}>
         {t("auth.haveAccountPrompt")}{" "}
-        <Link to="/login">{t("auth.goToLogin")}</Link>
+        <Link to="/login" state={{ from: redirectTarget }}>{t("auth.goToLogin")}</Link>
       </div>
-    </section>
+    </AuthShell>
   );
 }
 
